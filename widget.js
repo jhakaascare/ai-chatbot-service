@@ -5,7 +5,7 @@
   var siteId = cfg.siteId || "yaade-studio";
   var name = cfg.name || "AI सहायक";
   var btn = document.createElement("button");
-  btn.textContent = "💬 AI से पूछें";
+  btn.textContent = "💬 माधुरी से पूछें";
   btn.style.cssText = "position:fixed;left:12px;bottom:84px;z-index:99999;background:#1a1a2e;color:#f5c518;border:1px solid #f5c518;border-radius:999px;padding:9px 14px;font-size:13px;font-weight:600;box-shadow:0 4px 16px rgba(0,0,0,.35);cursor:pointer";
   var panel = document.createElement("div");
   panel.style.cssText = "position:fixed;left:10px;bottom:132px;z-index:99999;width:min(300px,calc(100vw - 60px));height:380px;max-height:62vh;background:#fff;border-radius:16px;box-shadow:0 10px 40px rgba(0,0,0,.35);display:none;flex-direction:column;overflow:hidden;font-family:system-ui,sans-serif";
@@ -21,13 +21,13 @@
       + (mine ? "background:#1a1a2e;color:#fff;margin-left:auto" : "background:#fff;color:#222;box-shadow:0 1px 4px rgba(0,0,0,.08)");
     msgs.appendChild(d); msgs.scrollTop = msgs.scrollHeight; return d;
   }
-  bubble("नमस्ते! 🙏 मैं "+name+" का AI सहायक हूँ। कुछ भी पूछिए, जवाब दूँगा।", false);
+  bubble("नमस्ते! 🙏 मैं माधुरी बोल रही हूँ। कुछ भी पूछिए, जवाब दूँगी।", false);
   btn.onclick = function(){ panel.style.display = panel.style.display === "flex" ? "none" : "flex"; if(panel.style.display==="flex") inp.focus(); };
   panel.querySelector("#aic-x").onclick = function(){ panel.style.display = "none"; };
   function ask(){
     var q = inp.value.trim(); if(!q) return;
     inp.value = ""; bubble(q, true);
-    var wait = bubble("सोच रहा हूँ... 🤔", false);
+    var wait = bubble("सोच रही हूँ... 🤔", false);
     fetch(server + "/chat", {method:"POST", headers:{"Content-Type":"application/json"},
       body: JSON.stringify({site_id: siteId, question: q})})
       .then(function(r){ return r.json(); })
