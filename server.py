@@ -91,7 +91,7 @@ step();
             <p style='text-align:center;color:#888;font-size:13px;margin-top:16px'>Madhuri Chatbot · India के दुकानदारों के लिए बनाया गया</p>
             </body>"""
             body=html.encode(); self.send_response(200); self.send_header("Content-Type","text/html"); self.send_header("Content-Length",str(len(body))); self.end_headers(); self.wfile.write(body); return
-        if self.path == "/panel":
+        if self.path == "/gautam-panel-9x7":
             html = """<!doctype html><meta name=viewport content='width=device-width,initial-scale=1'>
             <meta charset='utf-8'><title>माधुरी — Developer Panel</title>
             <body style='font-family:sans-serif;max-width:560px;margin:0 auto;padding:16px;background:#ECE5DD;color:#075E54'>
