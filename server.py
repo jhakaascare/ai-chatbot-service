@@ -73,6 +73,31 @@ class H(BaseHTTPRequestHandler):
             fetch('/admin/sites').then(r=>r.json()).then(d=>{document.getElementById('list').innerHTML=d.sites.map(x=>'<div style=\"border:1px solid #ddd;border-radius:8px;padding:10px;margin:6px 0\"><b>'+x.name+'</b> '+(x.active?'🟢 Chalu':'🔴 Band')+'<br>Sawal: '+x.used+' / '+x.limit+'<br>WhatsApp: '+x.whatsapp+'</div>').join('')||'Abhi koi customer nahi';});
             </script>"""
             body=html.encode(); self.send_response(200); self.send_header("Content-Type","text/html"); self.send_header("Content-Length",str(len(body))); self.end_headers(); self.wfile.write(body); return
+
+        if self.path.startswith("/my"):
+            html = """<!doctype html><meta name=viewport content='width=device-width,initial-scale=1'>
+            <meta charset='utf-8'><title>माधुरी — मेरा Panel</title>
+            <body style='font-family:sans-serif;max-width:520px;margin:20px auto;padding:16px;background:#f7f5ef'>
+            <h2>माधुरी — मेरा Panel</h2>
+            <p>अपना WhatsApp number डालें, आपकी दुकान खुल जाएगी।</p>
+            <input id=w placeholder='WhatsApp number' style='width:100%;padding:12px;margin:6px 0;border:1px solid #ddd;border-radius:10px;box-sizing:border-box'>
+            <button onclick=login() style='width:100%;padding:13px;background:#1a1a2e;color:#f5c518;border:0;border-radius:10px;font-weight:700'>Panel खोलें</button>
+            <div id=box></div>
+            <script>
+            let myId='';
+            async function login(){let w=document.getElementById('w').value.trim();
+            let r=await fetch('/my-login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({whatsapp:w})});
+            let d=await r.json();
+            if(!d.ok){document.getElementById('box').innerHTML='<p>ये number नहीं मिला। सही number डालें।</p>';return;}
+            myId=d.site_id;
+            document.getElementById('box').innerHTML='<div style="background:#fff;border-radius:12px;padding:14px;margin:12px 0"><b>'+d.name+'</b><br>'+(d.active?'🟢 माधुरी चालू है':'🔴 माधुरी बंद है')+'<br>इस महीने के सवाल: '+d.used+' / '+d.limit+'</div>'
+            +'<h3>माधुरी को सिखाएँ</h3><textarea id=t placeholder="जो सिखाना है यहाँ लिखें, जैसे: delivery 3-5 दिन में होती है" style="width:100%;padding:12px;height:90px;border:1px solid #ddd;border-radius:10px;box-sizing:border-box"></textarea>'
+            +'<button onclick=train() style="width:100%;padding:13px;background:#1a1a2e;color:#f5c518;border:0;border-radius:10px;font-weight:700;margin-top:8px">सिखाएँ</button><p id=msg></p>';}
+            async function train(){let t=document.getElementById('t').value;
+            let r=await fetch('/train',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({site_id:myId,text:t})});
+            let d=await r.json();document.getElementById('msg').textContent=d.ok?'हो गया! माधुरी सीख गई।':'गलती हो गई, फिर कोशिश करें।';}
+            </script>"""
+            body=html.encode(); self.send_response(200); self.send_header("Content-Type","text/html"); self.send_header("Content-Length",str(len(body))); self.end_headers(); self.wfile.write(body); return
         if self.path == "/admin/sites":
             out=[{"site_id":k,"name":v.get("name"),"whatsapp":v.get("whatsapp"),"active":v.get("active",True),"used":v.get("used",0),"limit":v.get("limit",2500)} for k,v in SITES.items()]
             return self._json({"sites":out})
@@ -88,6 +113,11 @@ class H(BaseHTTPRequestHandler):
         self.send_response(200); self.end_headers()
     def do_POST(self):
         data = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
+        if self.path == "/my-login":
+            for k,v in SITES.items():
+                if str(v.get("whatsapp",""))[-10:] == str(data.get("whatsapp",""))[-10:] and data.get("whatsapp"):
+                    return self._json({"ok":True,"site_id":k,"name":v.get("name"),"active":v.get("active",True),"used":v.get("used",0),"limit":v.get("limit",2500)})
+            return self._json({"ok":False})
         if self.path == "/train":  # {site_id, text}
             site = SITES.get(data.get("site_id"))
             if not site: return self._json({"error": "site not registered"}, 404)
