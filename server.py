@@ -49,15 +49,19 @@ class H(BaseHTTPRequestHandler):
             <input id=u placeholder='Website link https://...' style='width:100%;padding:10px;margin:6px 0'>
             <input id=w placeholder='WhatsApp number' style='width:100%;padding:10px;margin:6px 0'>
             <button onclick=add() style='width:100%;padding:12px;background:#111;color:#f5c518;border:0;border-radius:8px'>Client jodein + Code banayein</button>
-            <pre id=out style='white-space:pre-wrap;background:#f4f4f4;padding:12px;border-radius:8px'></pre>
+            <h3>Saare Customer</h3><div id=list>Loading...</div><pre id=out style='white-space:pre-wrap;background:#f4f4f4;padding:12px;border-radius:8px'></pre>
             <script>
             async function add(){let n=document.getElementById('n').value,u=document.getElementById('u').value,w=document.getElementById('w').value;
             let id=n.toLowerCase().replace(/[^a-z0-9]+/g,'-');
             let r=await fetch('/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({site_id:id,name:n,whatsapp:w,url:u})});
             let d=await r.json();
             document.getElementById('out').textContent = d.ok ? ('Ho gaya! Ye code client ki website me lagayein:\n\n<script>window.AI_CHAT={siteId:"'+id+'",name:"'+n+'"};<\/script>\n<script src="'+location.origin+'/widget.js"><\/script>') : ('Galti: '+JSON.stringify(d));}
+            fetch('/admin/sites').then(r=>r.json()).then(d=>{document.getElementById('list').innerHTML=d.sites.map(x=>'<div style=\"border:1px solid #ddd;border-radius:8px;padding:10px;margin:6px 0\"><b>'+x.name+'</b> '+(x.active?'🟢 Chalu':'🔴 Band')+'<br>Sawal: '+x.used+' / '+x.limit+'<br>WhatsApp: '+x.whatsapp+'</div>').join('')||'Abhi koi customer nahi';});
             </script>"""
             body=html.encode(); self.send_response(200); self.send_header("Content-Type","text/html"); self.send_header("Content-Length",str(len(body))); self.end_headers(); self.wfile.write(body); return
+        if self.path == "/admin/sites":
+            out=[{"site_id":k,"name":v.get("name"),"whatsapp":v.get("whatsapp"),"active":v.get("active",True),"used":v.get("used",0),"limit":v.get("limit",2500)} for k,v in SITES.items()]
+            return self._json({"sites":out})
         if self.path == "/widget.js":
             try: body = open(os.path.join(os.path.dirname(__file__), "widget.js"), "rb").read()
             except Exception: body = b"// widget missing"
