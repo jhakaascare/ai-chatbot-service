@@ -187,7 +187,7 @@ function showPlat(p){
  if(p=='whatsapp') h='<b>💬 WhatsApp पर लगाएँ</b><br><br>1. एक अलग SIM number तैयार रखें जो WhatsApp पर न हो<br>2. Meta Business account बनाएँ<br>3. हमसे संपर्क करें — हम आपका number माधुरी से जोड़ देंगे<br>4. फिर customer WhatsApp पर पूछेगा, माधुरी वहीं जवाब देगी<br><br><small>WhatsApp setup में 1-2 दिन लगते हैं।</small>';
  document.getElementById('platBox').innerHTML=h;
 }
-function showHome(d){document.getElementById('loginPage').style.display='none';
+function show(){document.getElementById('loginPage').style.display='none';
             let h=document.getElementById('homePage');h.style.display='block';
             let left=me.limit-me.used;let pct=Math.min(100,Math.round(me.used/me.limit*100));
             h.innerHTML='<h2>💬 '+me.name+'</h2>'+platformHTML()
