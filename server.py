@@ -14,6 +14,11 @@ def fetch_text(url):
     text = re.sub(r"(?s)<[^>]+>", " ", html)
     return re.sub(r"\s+", " ", text).strip()[:30000]
 
+def rebuild(site):
+    base = site.get("base_knowledge", site.get("knowledge",""))
+    site["base_knowledge"] = base
+    site["knowledge"] = base + "".join("\nMALIK NE SIKHAYA: " + h["text"] for h in site.get("history",[]))
+
 def ask_ai(site, question):
     prompt = f"""Tum Madhuri ho, {site['name']} website ki ladki assistant. Apne ko Madhuri batao, ladki ki bhasha me bolo (bol rahi hu, dungi). AI shabd kabhi mat bolo. Neeche website ki jaankari hai.
 Sirf isi jaankari se jawab do. SAKHT NIYAM: Jawab sirf aur sirf Devanagari Hindi me do. Roman/Hinglish shabd bilkul mat likho. Sirf main English shabd chalenge: FAQ, COD, order, delivery, prepaid, gel, pack, combo, ml. Rs ki jagah ₹ likho. Ank hamesha English digits me likho jaise 12345, Devanagari ank (१२३) kabhi mat likho. Dostana tone. Jawab sabse kam shabdo me do — sirf 1-2 line, pure sawal ka jawab. Extra baat, lambi list, dobara samjhana bilkul nahi.
@@ -120,12 +125,20 @@ class H(BaseHTTPRequestHandler):
             +card('कुल शब्द (words)',me.words||0,'#1a1a2e')+card('Plan खत्म',me.expiry||'—','#e08a00')+'</div>'
             +'<div style="background:#fff;border-radius:12px;padding:14px"><b>सवाल इस्तेमाल: '+pct+'%</b><div style="background:#eee;border-radius:999px;height:12px;margin-top:8px"><div style="background:#f5c518;height:12px;border-radius:999px;width:'+pct+'%"></div></div></div>'
             +'<h3>माधुरी को सिखाएँ</h3><textarea id=t placeholder="जो सिखाना है यहाँ लिखें, जैसे: delivery 3-5 दिन में होती है" style="width:100%;padding:12px;height:90px;border:1px solid #ddd;border-radius:10px;box-sizing:border-box"></textarea>'
-            +'<button onclick=train() style="width:100%;padding:13px;background:#1a1a2e;color:#f5c518;border:0;border-radius:10px;font-weight:700;margin-top:8px">सिखाएँ</button><p id=msg></p>';}
+            +'<button onclick=train() style="width:100%;padding:13px;background:#1a1a2e;color:#f5c518;border:0;border-radius:10px;font-weight:700;margin-top:8px">सिखाएँ</button><p id=msg></p>'
+            +'<h3>सिखाया हुआ (History)</h3><div id=hist>Loading...</div>';loadHist();}
             async function toggle(){let r=await fetch('/my-toggle',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({site_id:myId,active:!me.active})});
             let d=await r.json();if(d.ok){me.active=d.active;show();}}
+            async function loadHist(){let r=await fetch('/history',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({site_id:myId})});
+            let d=await r.json();let h=d.history||[];
+            document.getElementById('hist').innerHTML=h.length?h.map((x,i)=>'<div style="background:#fff;border-radius:12px;padding:12px;margin:8px 0"><div style="font-size:12px;color:#888">'+x.date+' को सिखाया</div><div id=h'+i+'>'+x.text+'</div><button onclick=editH('+i+') style="margin-top:8px;padding:8px 14px;border:0;border-radius:999px;background:#1a1a2e;color:#f5c518;font-weight:700">✏️ Edit</button> <button onclick=delH('+i+') style="margin-top:8px;padding:8px 14px;border:0;border-radius:999px;background:#eee;color:#d33;font-weight:700">हटाएँ</button></div>').join(''):'अभी कुछ नहीं सिखाया।';}
+            async function editH(i){let old=document.getElementById('h'+i).textContent;let t=prompt('बदलकर लिखें:',old);if(t===null)return;
+            await fetch('/history-edit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({site_id:myId,index:i,text:t})});loadHist();}
+            async function delH(i){if(!confirm('ये सिखाया हुआ हटाएँ?'))return;
+            await fetch('/history-edit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({site_id:myId,index:i,delete:true})});loadHist();}
             async function train(){let t=document.getElementById('t').value;
             let r=await fetch('/train',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({site_id:myId,text:t})});
-            let d=await r.json();document.getElementById('msg').textContent=d.ok?'हो गया! माधुरी सीख गई।':'गलती हो गई, फिर कोशिश करें।';}
+            let d=await r.json();document.getElementById('msg').textContent=d.ok?'हो गया! माधुरी सीख गई।':'गलती हो गई, फिर कोशिश करें।';if(d.ok){document.getElementById('t').value='';loadHist();}}
             </script>"""
             body=html.encode(); self.send_response(200); self.send_header("Content-Type","text/html"); self.send_header("Content-Length",str(len(body))); self.end_headers(); self.wfile.write(body); return
         if self.path == "/admin/sites":
@@ -160,11 +173,25 @@ class H(BaseHTTPRequestHandler):
             if not site: return self._json({"ok":False})
             site["active"] = bool(data.get("active"))
             return self._json({"ok":True,"active":site["active"]})
+        if self.path == "/history":
+            site = SITES.get(data.get("site_id"))
+            if not site: return self._json({"ok":False})
+            return self._json({"ok":True,"history":site.get("history",[])})
+        if self.path == "/history-edit":
+            site = SITES.get(data.get("site_id"))
+            if not site: return self._json({"ok":False})
+            i = int(data.get("index",-1))
+            if 0 <= i < len(site.get("history",[])):
+                if data.get("delete"): site["history"].pop(i)
+                else: site["history"][i]["text"] = str(data.get("text",""))[:5000]
+                rebuild(site)
+            return self._json({"ok":True,"history":site.get("history",[])})
         if self.path == "/train":  # {site_id, text}
             site = SITES.get(data.get("site_id"))
             if not site: return self._json({"error": "site not registered"}, 404)
-            site["knowledge"] = site.get("knowledge","") + "\nMALIK NE SIKHAYA: " + str(data.get("text",""))[:5000]
-            return self._json({"ok": True})
+            site.setdefault("history", []).append({"text": str(data.get("text",""))[:5000], "date": datetime.date.today().isoformat()})
+            rebuild(site)
+            return self._json({"ok": True, "history": site["history"]})
         if self.path == "/admin/toggle":  # {site_id, active, token}
             if data.get("token") != os.environ.get("ADMIN_TOKEN", "") or not os.environ.get("ADMIN_TOKEN"):
                 return self._json({"error": "unauthorized"}, 401)
