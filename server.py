@@ -56,14 +56,24 @@ class H(BaseHTTPRequestHandler):
             html = """<!doctype html><meta name=viewport content='width=device-width,initial-scale=1'>
             <meta charset='utf-8'><title>Madhuri Chatbot — आपकी website की AI दोस्त</title>
             <meta name=description content='Madhuri Chatbot आपकी पूरी website पढ़कर customer के हर सवाल का जवाब Hindi में देती है, 24 घंटे। 3 दिन free trial।'>
-            <body style='font-family:sans-serif;max-width:560px;margin:0 auto;padding:0 16px 30px;background:#f7f5ef;color:#1a1a2e'>
-            <div style='background:#1a1a2e;color:#fff;border-radius:0 0 20px 20px;padding:28px 20px;text-align:center;margin:0 -16px'>
+            <body style='font-family:sans-serif;max-width:560px;margin:0 auto;padding:0 16px 30px;background:#ECE5DD;color:#075E54'>
+            <div style='background:#075E54;color:#fff;border-radius:0 0 20px 20px;padding:28px 20px;text-align:center;margin:0 -16px'>
             <div style='font-size:40px'>💬</div>
-            <h1 style='margin:8px 0;color:#f5c518'>Madhuri Chatbot</h1>
+            <h1 style='margin:8px 0;color:#25D366'>Madhuri Chatbot</h1>
             <p style='margin:0;font-size:16px'>आपकी website की AI दोस्त — customer के हर सवाल का जवाब, Hindi में, 24 घंटे।</p>
-            <a href='/my' style='display:inline-block;margin-top:18px;background:#f5c518;color:#1a1a2e;padding:14px 28px;border-radius:999px;font-weight:800;text-decoration:none'>3 दिन FREE शुरू करें</a>
+            <a href='/my' style='display:inline-block;margin-top:18px;background:#25D366;color:#075E54;padding:14px 28px;border-radius:999px;font-weight:800;text-decoration:none'>3 दिन FREE शुरू करें</a>
             <p style='font-size:13px;color:#ccc;margin-top:10px'>कोई card नहीं चाहिए · 2 मिनट में setup</p></div>
-            <h2>माधुरी क्या करती है?</h2>
+            <div style='background:#ECE5DD;border-radius:16px;padding:16px;margin:16px 0'>
+<div style='text-align:center;font-weight:800;margin-bottom:12px'>देखिए माधुरी कैसे बात करती है 👇</div>
+<div id='demoChat'></div>
+<script>
+var msgs=[['c','भैया gel कितने का है?'],['m','नमस्ते! मैं माधुरी बोल रही हूँ। gel prepaid ₹299 में घर पहुँचेगा, delivery free है।'],['c','COD है क्या?'],['m','हाँ, ₹29 अभी और ₹320 delivery पर। order करूँ?']];
+var i=0;function step(){if(i>=msgs.length){setTimeout(function(){document.getElementById('demoChat').innerHTML='';i=0;step();},4000);return;}
+var d=document.createElement('div');var c=msgs[i][0]=='c';
+d.style.cssText='max-width:80%;padding:10px 14px;border-radius:12px;margin:8px 0;font-size:14px;'+(c?'background:#fff;margin-right:auto':'background:#DCF8C6;margin-left:auto');
+d.textContent=msgs[i][1];document.getElementById('demoChat').appendChild(d);i++;setTimeout(step,1400);}
+step();
+</script></div><h2>माधुरी क्या करती है?</h2>
             <div style='background:#fff;border-radius:14px;padding:16px;margin:10px 0'>📖 <b>पूरी website पढ़ती है</b><br>Product, price, FAQ, delivery — सब याद करके जवाब देती है।</div>
             <div style='background:#fff;border-radius:14px;padding:16px;margin:10px 0'>🗣️ <b>Hindi में बात करती है</b><br>Customer जैसे पूछे, वैसे ही आसान Hindi में छोटा और सही जवाब।</div>
             <div style='background:#fff;border-radius:14px;padding:16px;margin:10px 0'>🌙 <b>24 घंटे चालू</b><br>रात को भी customer का सवाल नहीं छूटता, order नहीं रुकता।</div>
@@ -76,24 +86,24 @@ class H(BaseHTTPRequestHandler):
             <h2>Price</h2>
             <div style='display:grid;grid-template-columns:1fr 1fr;gap:10px'>
             <div style='background:#fff;border-radius:14px;padding:18px;text-align:center'><b>Monthly Basic</b><div style='font-size:28px;font-weight:800;margin:8px 0'>₹999</div><small>हर महीने<br>2500 सवाल</small></div>
-            <div style='background:#1a1a2e;color:#fff;border-radius:14px;padding:18px;text-align:center'><b style='color:#f5c518'>Yearly ⭐</b><div style='font-size:28px;font-weight:800;margin:8px 0'>₹8,991</div><small>पूरे साल<br>3 महीने FREE</small></div></div>
-            <a href='/my' style='display:block;text-align:center;margin-top:20px;background:#1a1a2e;color:#f5c518;padding:16px;border-radius:12px;font-weight:800;text-decoration:none'>अभी 3 दिन FREE शुरू करें</a>
+            <div style='background:#075E54;color:#fff;border-radius:14px;padding:18px;text-align:center'><b style='color:#25D366'>Yearly ⭐</b><div style='font-size:28px;font-weight:800;margin:8px 0'>₹8,991</div><small>पूरे साल<br>3 महीने FREE</small></div></div>
+            <a href='/my' style='display:block;text-align:center;margin-top:20px;background:#075E54;color:#25D366;padding:16px;border-radius:12px;font-weight:800;text-decoration:none'>अभी 3 दिन FREE शुरू करें</a>
             <p style='text-align:center;color:#888;font-size:13px;margin-top:16px'>Madhuri Chatbot · India के दुकानदारों के लिए बनाया गया</p>
             </body>"""
             body=html.encode(); self.send_response(200); self.send_header("Content-Type","text/html"); self.send_header("Content-Length",str(len(body))); self.end_headers(); self.wfile.write(body); return
         if self.path == "/panel":
             html = """<!doctype html><meta name=viewport content='width=device-width,initial-scale=1'>
             <meta charset='utf-8'><title>माधुरी — Developer Panel</title>
-            <body style='font-family:sans-serif;max-width:560px;margin:0 auto;padding:16px;background:#f7f5ef;color:#1a1a2e'>
+            <body style='font-family:sans-serif;max-width:560px;margin:0 auto;padding:16px;background:#ECE5DD;color:#075E54'>
             <h2 style='margin:6px 0'>💬 माधुरी — Developer Panel</h2>
-            <input id=search oninput=render() placeholder='🔍 दुकान का नाम खोजें...' style='width:100%;padding:13px;border:2px solid #f5c518;border-radius:12px;box-sizing:border-box;font-size:15px;background:#fff'>
+            <input id=search oninput=render() placeholder='🔍 दुकान का नाम खोजें...' style='width:100%;padding:13px;border:2px solid #25D366;border-radius:12px;box-sizing:border-box;font-size:15px;background:#fff'>
             <div id=stats style='display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0'></div>
             <h3>सारे Customer</h3><div id=list>Loading...</div>
             <h3>नया Client जोड़ें</h3>
             <input id=n placeholder='दुकान का नाम' style='width:100%;padding:12px;margin:5px 0;border:1px solid #ddd;border-radius:10px;box-sizing:border-box'>
             <input id=u placeholder='Website link https://...' style='width:100%;padding:12px;margin:5px 0;border:1px solid #ddd;border-radius:10px;box-sizing:border-box'>
             <input id=w placeholder='WhatsApp number' style='width:100%;padding:12px;margin:5px 0;border:1px solid #ddd;border-radius:10px;box-sizing:border-box'>
-            <button onclick=add() style='width:100%;padding:13px;background:#1a1a2e;color:#f5c518;border:0;border-radius:10px;font-weight:700'>Client जोड़ें + Code बनाएँ</button>
+            <button onclick=add() style='width:100%;padding:13px;background:#075E54;color:#25D366;border:0;border-radius:10px;font-weight:700'>Client जोड़ें + Code बनाएँ</button>
             <pre id=out style='white-space:pre-wrap;background:#fff;padding:12px;border-radius:10px'></pre>
             <script>
             let sites=[];
@@ -106,7 +116,7 @@ class H(BaseHTTPRequestHandler):
             let over=sites.filter(x=>daysLeft(x)<0).length;
             let today=new Date().toISOString().slice(0,10);
             let joinedToday=sites.filter(x=>x.joined==today).length;
-            document.getElementById('stats').innerHTML=card('कुल Customer',sites.length,'#1a1a2e')+card('Active हैं',act,'#1a9e4b')+card('Free trial चल रहा',freeRun,'#1a9e4b')+card('7 दिन में plan खत्म',soon,'#e08a00')+card('Plan खत्म हो गया',over,'#d33')+card('आज जुड़े',joinedToday,'#1a1a2e')+card('कुल सवाल',sites.reduce((a,x)=>a+(x.used||0),0),'#1a1a2e');
+            document.getElementById('stats').innerHTML=card('कुल Customer',sites.length,'#075E54')+card('Active हैं',act,'#1a9e4b')+card('Free trial चल रहा',freeRun,'#1a9e4b')+card('7 दिन में plan खत्म',soon,'#e08a00')+card('Plan खत्म हो गया',over,'#d33')+card('आज जुड़े',joinedToday,'#075E54')+card('कुल सवाल',sites.reduce((a,x)=>a+(x.used||0),0),'#075E54');
             let list=sites.filter(x=>x.name.toLowerCase().includes(q)).sort((a,b)=>(b.name.toLowerCase().startsWith(q)-a.name.toLowerCase().startsWith(q)));
             document.getElementById('list').innerHTML=list.map(x=>{let d=daysLeft(x);
             return '<div style="background:#fff;border-radius:12px;padding:13px;margin:8px 0;box-shadow:0 2px 8px rgba(0,0,0,.06)"><b style="font-size:16px">'+x.name+'</b> '+(x.active&&d>0?'🟢 Active':'🔴 बंद')
@@ -126,26 +136,26 @@ class H(BaseHTTPRequestHandler):
         if self.path.startswith("/my"):
             html = """<!doctype html><meta name=viewport content='width=device-width,initial-scale=1'>
             <meta charset='utf-8'><title>माधुरी — मेरा Panel</title>
-            <body style='font-family:sans-serif;max-width:520px;margin:0 auto;padding:16px;background:#f7f5ef;color:#1a1a2e'>
+            <body style='font-family:sans-serif;max-width:520px;margin:0 auto;padding:16px;background:#ECE5DD;color:#075E54'>
             <div id=loginPage>
             <h2>💬 माधुरी Chatbot</h2>
             <p>आपकी website पर 24 घंटे customer के सवालों के जवाब — <b>3 दिन बिल्कुल free</b>, 2500 सवाल तक।</p>
             <div style='display:flex;gap:8px;margin:12px 0'>
-            <button id=tabS onclick=tab(1) style='flex:1;padding:12px;border:0;border-radius:10px;background:#1a1a2e;color:#f5c518;font-weight:700'>नया account बनाएँ</button>
-            <button id=tabL onclick=tab(0) style='flex:1;padding:12px;border:0;border-radius:10px;background:#eee;color:#1a1a2e;font-weight:700'>Login करें</button></div>
+            <button id=tabS onclick=tab(1) style='flex:1;padding:12px;border:0;border-radius:10px;background:#075E54;color:#25D366;font-weight:700'>नया account बनाएँ</button>
+            <button id=tabL onclick=tab(0) style='flex:1;padding:12px;border:0;border-radius:10px;background:#eee;color:#075E54;font-weight:700'>Login करें</button></div>
             <div id=signupBox>
             <input id=sn placeholder='आपका पूरा नाम' style='width:100%;padding:13px;margin:6px 0;border:1px solid #ddd;border-radius:10px;box-sizing:border-box'>
             <input id=sw placeholder='WhatsApp number' style='width:100%;padding:13px;margin:6px 0;border:1px solid #ddd;border-radius:10px;box-sizing:border-box'>
             <input id=ss placeholder='Website / Store का नाम' style='width:100%;padding:13px;margin:6px 0;border:1px solid #ddd;border-radius:10px;box-sizing:border-box'>
             <input id=su placeholder='Website link https://...' style='width:100%;padding:13px;margin:6px 0;border:1px solid #ddd;border-radius:10px;box-sizing:border-box'>
             <input id=sp type=password inputmode=numeric maxlength=6 placeholder='6 अंक का password बनाएँ' style='width:100%;padding:13px;margin:6px 0;border:1px solid #ddd;border-radius:10px;box-sizing:border-box'>
-            <button onclick=signup() style='width:100%;padding:14px;background:#1a1a2e;color:#f5c518;border:0;border-radius:10px;font-weight:700'>3 दिन free शुरू करें</button>
+            <button onclick=signup() style='width:100%;padding:14px;background:#075E54;color:#25D366;border:0;border-radius:10px;font-weight:700'>3 दिन free शुरू करें</button>
             <p id=serr style='color:#d33'></p></div>
             <div id=loginBox style='display:none'>
             <p>अपना WhatsApp number और password डालें।</p>
             <input id=w placeholder='WhatsApp number' style='width:100%;padding:13px;margin:6px 0;border:1px solid #ddd;border-radius:10px;box-sizing:border-box'>
             <input id=p type=password inputmode=numeric maxlength=6 placeholder='6 अंक का password (पहली बार नया बनाएँ)' style='width:100%;padding:13px;margin:6px 0;border:1px solid #ddd;border-radius:10px;box-sizing:border-box'>
-            <button onclick=login() style='width:100%;padding:14px;background:#1a1a2e;color:#f5c518;border:0;border-radius:10px;font-weight:700'>Panel खोलें</button>
+            <button onclick=login() style='width:100%;padding:14px;background:#075E54;color:#25D366;border:0;border-radius:10px;font-weight:700'>Panel खोलें</button>
             <p id=err style='color:#d33'></p>
             </div></div>
             <div id=homePage style='display:none'></div>
@@ -153,8 +163,8 @@ class H(BaseHTTPRequestHandler):
             let myId='',me=null;
             function tab(s){document.getElementById('signupBox').style.display=s?'block':'none';
             document.getElementById('loginBox').style.display=s?'none':'block';
-            document.getElementById('tabS').style.background=s?'#1a1a2e':'#eee';document.getElementById('tabS').style.color=s?'#f5c518':'#1a1a2e';
-            document.getElementById('tabL').style.background=s?'#eee':'#1a1a2e';document.getElementById('tabL').style.color=s?'#1a1a2e':'#f5c518';}
+            document.getElementById('tabS').style.background=s?'#075E54':'#eee';document.getElementById('tabS').style.color=s?'#25D366':'#075E54';
+            document.getElementById('tabL').style.background=s?'#eee':'#075E54';document.getElementById('tabL').style.color=s?'#075E54':'#25D366';}
             async function signup(){document.getElementById('serr').textContent='रुकिए... आपकी website पढ़ रही हूँ';try{
             let r=await fetch('/signup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
             name:document.getElementById('sn').value,whatsapp:document.getElementById('sw').value,
@@ -194,31 +204,31 @@ function show(){document.getElementById('loginPage').style.display='none';
             +'<div style="background:#fff;border-radius:12px;padding:14px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 8px rgba(0,0,0,.06)"><b>माधुरी '+(me.active?'🟢 चालू है':'🔴 बंद है')+'</b>'
             +'<button onclick=toggle() style="padding:10px 18px;border:0;border-radius:999px;font-weight:700;background:'+(me.active?'#d33':'#1a9e4b')+';color:#fff">'+(me.active?'बंद करें':'चालू करें')+'</button></div>'
             +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0">'
-            +card('सवाल हो गए',me.used,'#1a1a2e')+card('सवाल बाकी',left,'#1a9e4b')
-            +card('कुल शब्द (words)',me.words||0,'#1a1a2e')+card('Plan खत्म',me.expiry||'—','#e08a00')+'</div>'
-            +'<div style="background:#fff;border-radius:12px;padding:14px"><b>सवाल इस्तेमाल: '+pct+'%</b><div style="background:#eee;border-radius:999px;height:12px;margin-top:8px"><div style="background:#f5c518;height:12px;border-radius:999px;width:'+pct+'%"></div></div></div>'
+            +card('सवाल हो गए',me.used,'#075E54')+card('सवाल बाकी',left,'#1a9e4b')
+            +card('कुल शब्द (words)',me.words||0,'#075E54')+card('Plan खत्म',me.expiry||'—','#e08a00')+'</div>'
+            +'<div style="background:#fff;border-radius:12px;padding:14px"><b>सवाल इस्तेमाल: '+pct+'%</b><div style="background:#eee;border-radius:999px;height:12px;margin-top:8px"><div style="background:#25D366;height:12px;border-radius:999px;width:'+pct+'%"></div></div></div>'
             +(function(){let d=me.expiry?Math.ceil((new Date(me.expiry)-new Date())/86400000):99;
             if(d>3)return '';
-            return '<div style="background:#1a1a2e;color:#fff;border-radius:12px;padding:16px;margin:12px 0;text-align:center"><b style="color:#f5c518;font-size:17px">'
+            return '<div style="background:#075E54;color:#fff;border-radius:12px;padding:16px;margin:12px 0;text-align:center"><b style="color:#25D366;font-size:17px">'
             +(d<0?'आपका free plan खत्म हो गया':'आपका free plan '+d+' दिन में खत्म होगा')
             +'</b><br>माधुरी को continue करने के लिए plan लें<br><br>'
-            +'<button onclick=pay(999) style="width:100%;padding:14px;border:0;border-radius:10px;background:#f5c518;color:#1a1a2e;font-weight:800;margin:5px 0">Monthly Basic — ₹999/महीना</button>'
-            +'<button onclick=pay(8991) style="width:100%;padding:14px;border:0;border-radius:10px;background:#fff;color:#1a1a2e;font-weight:800;margin:5px 0">Yearly — ₹8,991/साल (3 महीने free)</button>'
+            +'<button onclick=pay(999) style="width:100%;padding:14px;border:0;border-radius:10px;background:#25D366;color:#075E54;font-weight:800;margin:5px 0">Monthly Basic — ₹999/महीना</button>'
+            +'<button onclick=pay(8991) style="width:100%;padding:14px;border:0;border-radius:10px;background:#fff;color:#075E54;font-weight:800;margin:5px 0">Yearly — ₹8,991/साल (3 महीने free)</button>'
             +'<div id=paybox></div></div>';})()
             +'<div style="background:#fff;border-radius:12px;padding:14px;margin:12px 0"><b>अपनी website में माधुरी लगाएँ</b><br><small>Shopify: Customize → Add section → Custom Liquid में ये code डालकर Save करें</small><pre style="white-space:pre-wrap;background:#f4f4f4;padding:10px;border-radius:8px;font-size:12px">&lt;script&gt;window.AI_CHAT={siteId:"'+myId+'",name:"'+me.name+'"};&lt;/script&gt; &lt;script src="'+location.origin+'/widget.js"&gt;&lt;/script&gt;</pre></div>'
             +'<h3>माधुरी को सिखाएँ</h3><textarea id=t placeholder="जो सिखाना है यहाँ लिखें, जैसे: delivery 3-5 दिन में होती है" style="width:100%;padding:12px;height:90px;border:1px solid #ddd;border-radius:10px;box-sizing:border-box"></textarea>'
-            +'<button onclick=train() style="width:100%;padding:13px;background:#1a1a2e;color:#f5c518;border:0;border-radius:10px;font-weight:700;margin-top:8px">सिखाएँ</button><p id=msg></p>'
+            +'<button onclick=train() style="width:100%;padding:13px;background:#075E54;color:#25D366;border:0;border-radius:10px;font-weight:700;margin-top:8px">सिखाएँ</button><p id=msg></p>'
             +'<h3>सिखाया हुआ (History)</h3><div id=hist>Loading...</div>';loadHist();}
             async function pay(amt){document.getElementById('paybox').innerHTML='<br>रुकिए...';
             let r=await fetch('/pay-link',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({site_id:myId,amount:amt})});
             let d=await r.json();
-            if(d.url){document.getElementById('paybox').innerHTML='<br><img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data='+encodeURIComponent(d.url)+'" style="border-radius:10px;background:#fff;padding:8px"><br>QR scan करके ₹'+amt+' pay करें<br><a href="'+d.url+'" target=_blank style="color:#f5c518;font-weight:700">या यहाँ दबाकर pay करें</a><br><small>Payment के बाद माधुरी चालू हो जाएगी</small>';}
+            if(d.url){document.getElementById('paybox').innerHTML='<br><img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data='+encodeURIComponent(d.url)+'" style="border-radius:10px;background:#fff;padding:8px"><br>QR scan करके ₹'+amt+' pay करें<br><a href="'+d.url+'" target=_blank style="color:#25D366;font-weight:700">या यहाँ दबाकर pay करें</a><br><small>Payment के बाद माधुरी चालू हो जाएगी</small>';}
             else{document.getElementById('paybox').innerHTML='<br>अभी payment नहीं हो पा रहा, थोड़ी देर में कोशिश करें।';}}
             async function toggle(){let r=await fetch('/my-toggle',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({site_id:myId,active:!me.active})});
             let d=await r.json();if(d.ok){me.active=d.active;show();}}
             async function loadHist(){let r=await fetch('/history',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({site_id:myId})});
             let d=await r.json();let h=d.history||[];
-            document.getElementById('hist').innerHTML=h.length?h.map((x,i)=>'<div style="background:#fff;border-radius:12px;padding:12px;margin:8px 0"><div style="font-size:12px;color:#888">'+x.date+' को सिखाया</div><div id=h'+i+'>'+x.text+'</div><button onclick=editH('+i+') style="margin-top:8px;padding:8px 14px;border:0;border-radius:999px;background:#1a1a2e;color:#f5c518;font-weight:700">✏️ Edit</button> <button onclick=delH('+i+') style="margin-top:8px;padding:8px 14px;border:0;border-radius:999px;background:#eee;color:#d33;font-weight:700">हटाएँ</button></div>').join(''):'अभी कुछ नहीं सिखाया।';}
+            document.getElementById('hist').innerHTML=h.length?h.map((x,i)=>'<div style="background:#fff;border-radius:12px;padding:12px;margin:8px 0"><div style="font-size:12px;color:#888">'+x.date+' को सिखाया</div><div id=h'+i+'>'+x.text+'</div><button onclick=editH('+i+') style="margin-top:8px;padding:8px 14px;border:0;border-radius:999px;background:#075E54;color:#25D366;font-weight:700">✏️ Edit</button> <button onclick=delH('+i+') style="margin-top:8px;padding:8px 14px;border:0;border-radius:999px;background:#eee;color:#d33;font-weight:700">हटाएँ</button></div>').join(''):'अभी कुछ नहीं सिखाया।';}
             async function editH(i){let old=document.getElementById('h'+i).textContent;let t=prompt('बदलकर लिखें:',old);if(t===null)return;
             await fetch('/history-edit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({site_id:myId,index:i,text:t})});loadHist();}
             async function delH(i){if(!confirm('ये सिखाया हुआ हटाएँ?'))return;
