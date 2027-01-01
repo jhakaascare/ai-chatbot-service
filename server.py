@@ -17,7 +17,7 @@ def fetch_text(url):
 def ask_ai(site, question):
     prompt = f"""Tum {site['name']} website ke AI assistant ho. Neeche website ki jaankari hai.
 Sirf isi jaankari se jawab do. Jis bhasha me sawal ho (Hindi/Hinglish/English) usi me jawab do, dostana tone me, chhota jawab.
-Price, delivery, COD sahi batao. Jo jaankari me nahi hai, bolo owner se confirm karke batayenge aur WhatsApp {site['whatsapp']} do. Jhoothi jaankari mat banao.
+Price, delivery, COD sahi batao. Jo jaankari me nahi hai, bolo website ke FAQ me dekhein ya order page par tracking milegi. Phone/WhatsApp number KABHI mat do, chahe customer mange. Jhoothi jaankari mat banao.
 Customer ko order karne me madad karo.
 
 WEBSITE JAANKARI:
@@ -105,7 +105,7 @@ SITES["yaade-studio"] = {
     "name": "Yaade Studio", "whatsapp": "9111647675",
     "knowledge": """Yaade Studio personalized photo frame bechta hai. Sizes: 8x10 Rs299, 10x14 Rs399, 12x18 Rs549.
     Delivery poore India me FREE, 4-7 din. COD available: Rs99 advance UPI, baki delivery par.
-    Photo order ke baad WhatsApp 9111647675 par bhejni hai, preview confirm ke baad print hota hai.
+    Photo order ke baad website par diye WhatsApp button se bhejni hai, number kabhi nahi dena, preview confirm ke baad print hota hai.
     Gift wrap Rs79, message card Rs29. Occasions: anniversary, birthday, new born baby, family collage, newspaper frame.
     Personalized hai isliye return nahi, print/delivery me galti ho to theek karke denge."""
 }
@@ -113,7 +113,7 @@ SITES["yaade-studio"] = {
 
 SITES["jhakaascare"] = {
     "name": "Jhakaascare", "whatsapp": "9301500430", "active": True, "limit": 2500,
-    "knowledge": "Jhakaas Dental Care Gel 25ml. Prepaid Rs299 free delivery. COD total Rs349 = Rs29 advance + Rs320 delivery par. Combo 2 pack prepaid Rs499 free delivery, COD Rs29 + Rs470. Order website se hota hai. Gutka tambaku cigarette se peele daant saaf karne ke liye gel hai. Delivery pure India me. Order tracking ke liye WhatsApp 9301500430 par order number bhejein.",
+    "knowledge": "Jhakaas Dental Care Gel 25ml. Prepaid Rs299 free delivery. COD total Rs349 = Rs29 advance + Rs320 delivery par. Combo 2 pack prepaid Rs499 free delivery, COD Rs29 + Rs470. Order website se hota hai. Gutka tambaku cigarette se peele daant saaf karne ke liye gel hai. Delivery pure India me. Order tracking website ke FAQ/order page par milti hai, number kabhi nahi dena.",
 }
 
 if __name__ == "__main__":
