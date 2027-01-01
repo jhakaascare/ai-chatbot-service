@@ -170,7 +170,7 @@ class H(BaseHTTPRequestHandler):
             if(!d.ok){document.getElementById('err').textContent=d.msg||'ये number नहीं मिला।';return;}
             myId=d.site_id;me=d;show();}
             function platformHTML(){
- return '<div style="background:#fff;border-radius:12px;padding:14px;margin:12px 0"><b>माधुरी कहाँ लगानी है?</b><br><small>अपना platform चुनें</small>'
+ return '<div style="background:#fff;border-radius:12px;padding:14px;margin:12px 0"><b>मेरी services</b><br><small>एक या ज़्यादा चुन सकते हैं — ऊपर से बदलें</small>'
  +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">'
  +'<button onclick="showPlat(\'shopify\')" style="padding:14px;border-radius:10px;border:1px solid #ddd;background:#f4fbf4;font-weight:700">🟢 Shopify</button>'
  +'<button onclick="showPlat(\'wordpress\')" style="padding:14px;border-radius:10px;border:1px solid #ddd;background:#f0f6fb;font-weight:700">🔵 WordPress</button>'
@@ -190,14 +190,13 @@ function showPlat(p){
 function showHome(d){document.getElementById('loginPage').style.display='none';
             let h=document.getElementById('homePage');h.style.display='block';
             let left=me.limit-me.used;let pct=Math.min(100,Math.round(me.used/me.limit*100));
-            h.innerHTML='<h2>💬 '+me.name+'</h2>'
+            h.innerHTML='<h2>💬 '+me.name+'</h2>'+platformHTML()
             +'<div style="background:#fff;border-radius:12px;padding:14px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 8px rgba(0,0,0,.06)"><b>माधुरी '+(me.active?'🟢 चालू है':'🔴 बंद है')+'</b>'
             +'<button onclick=toggle() style="padding:10px 18px;border:0;border-radius:999px;font-weight:700;background:'+(me.active?'#d33':'#1a9e4b')+';color:#fff">'+(me.active?'बंद करें':'चालू करें')+'</button></div>'
             +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0">'
             +card('सवाल हो गए',me.used,'#1a1a2e')+card('सवाल बाकी',left,'#1a9e4b')
             +card('कुल शब्द (words)',me.words||0,'#1a1a2e')+card('Plan खत्म',me.expiry||'—','#e08a00')+'</div>'
             +'<div style="background:#fff;border-radius:12px;padding:14px"><b>सवाल इस्तेमाल: '+pct+'%</b><div style="background:#eee;border-radius:999px;height:12px;margin-top:8px"><div style="background:#f5c518;height:12px;border-radius:999px;width:'+pct+'%"></div></div></div>'
-            +platformHTML()
             +(function(){let d=me.expiry?Math.ceil((new Date(me.expiry)-new Date())/86400000):99;
             if(d>3)return '';
             return '<div style="background:#1a1a2e;color:#fff;border-radius:12px;padding:16px;margin:12px 0;text-align:center"><b style="color:#f5c518;font-size:17px">'
