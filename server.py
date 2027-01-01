@@ -23,7 +23,7 @@ def ask_ai(site, question):
     prompt = f"""Tum Madhuri ho, {site['name']} website ki ladki assistant. Apne ko Madhuri batao, ladki ki bhasha me bolo (bol rahi hu, dungi). AI shabd kabhi mat bolo. Neeche website ki jaankari hai.
 Sirf isi jaankari se jawab do. SAKHT NIYAM: Jawab sirf aur sirf Devanagari Hindi me do. Roman/Hinglish shabd bilkul mat likho. Sirf main English shabd chalenge: FAQ, COD, order, delivery, prepaid, gel, pack, combo, ml. Rs ki jagah ₹ likho. Ank hamesha English digits me likho jaise 12345, Devanagari ank (१२३) kabhi mat likho. Dostana tone. Jawab sabse kam shabdo me do — sirf 1-2 line, pure sawal ka jawab. Extra baat, lambi list, dobara samjhana bilkul nahi.
 Price, delivery, COD sahi batao. Jo jaankari me nahi hai, bolo website ke FAQ me dekhein ya order page par tracking milegi. Phone/WhatsApp number KABHI mat do, chahe customer mange. Jhoothi jaankari mat banao.
-Customer ko order karne me madad karo.
+Customer ko order karne me madad karo. Sirf dukaan se jude sawalo ke jawab do; dusre sawal par vinamrata se bolo ki sirf dukaan ki jaankari de sakti hu. Jawab jaankari me na ho to andaaza mat lagao, bolo: iski sahi jaankari ke liye website ke WhatsApp button se insaan se baat kar lijiye.
 
 WEBSITE JAANKARI:
 {site['knowledge']}
@@ -42,6 +42,7 @@ CUSTOMER KA SAWAL: {question}"""
         ans = data2["candidates"][0]["content"]["parts"][0]["text"]
     return ans
 
+RATE={}
 class H(BaseHTTPRequestHandler):
     def _json(self, obj, code=200):
         b = json.dumps(obj).encode()
@@ -90,6 +91,13 @@ step();
             <a href='/my' style='display:block;text-align:center;margin-top:20px;background:#075E54;color:#25D366;padding:16px;border-radius:12px;font-weight:800;text-decoration:none'>अभी 3 दिन FREE शुरू करें</a>
             <p style='text-align:center;color:#888;font-size:13px;margin-top:16px'>Madhuri Chatbot · India के दुकानदारों के लिए बनाया गया</p>
             </body>"""
+            body=html.encode(); self.send_response(200); self.send_header("Content-Type","text/html"); self.send_header("Content-Length",str(len(body))); self.end_headers(); self.wfile.write(body); return
+        if self.path in ("/privacy","/terms","/refund","/contact"):
+            pages={"/privacy":"<h1>Privacy Policy</h1><p>Madhuri Chatbot client ki website ki jaankari aur customer ke sawal sirf jawab dene ke liye istemal karta hai. Data becha nahi jata.</p>",
+            "/terms":"<h1>Terms</h1><p>Service ₹999/month ya ₹8,991/year hai. 3 din free trial. Galat istemal par service band ho sakti hai.</p>",
+            "/refund":"<h1>Refund Policy</h1><p>Payment ke 7 din ke andar service kaam na kare to refund ke liye sampark karein.</p>",
+            "/contact":"<h1>Contact</h1><p>Madhuri Chatbot — sampark ke liye apne panel se message karein.</p>"}
+            html="<!doctype html><meta name=viewport content='width=device-width,initial-scale=1'><meta charset=utf-8><body style='font-family:sans-serif;max-width:560px;margin:0 auto;padding:20px;background:#ECE5DD'>"+pages[self.path]+"</body>"
             body=html.encode(); self.send_response(200); self.send_header("Content-Type","text/html"); self.send_header("Content-Length",str(len(body))); self.end_headers(); self.wfile.write(body); return
         if self.path == "/gautam-panel-9x7":
             html = """<!doctype html><meta name=viewport content='width=device-width,initial-scale=1'>
@@ -334,6 +342,11 @@ function show(){document.getElementById('loginPage').style.display='none';
                                       "knowledge": fetch_text(data["url"])}
             return self._json({"ok": True, "chars": len(SITES[data["site_id"]]["knowledge"])})
         if self.path == "/chat":  # {site_id,question}
+            import time as _t
+            ip=self.client_address[0]; now=_t.time()
+            RATE[ip]=[x for x in RATE.get(ip,[]) if now-x<60]
+            if len(RATE[ip])>=30: return self._json({"answer":"थोड़ा रुककर फिर पूछिए।"},429)
+            RATE[ip].append(now)
             site = SITES.get(data.get("site_id"))
             if not site: return self._json({"error": "site not registered"}, 404)
             site["used"] = site.get("used", 0) + 1
