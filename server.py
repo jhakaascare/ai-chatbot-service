@@ -16,7 +16,7 @@ def fetch_text(url):
 
 def ask_ai(site, question):
     prompt = f"""Tum {site['name']} website ke AI assistant ho. Neeche website ki jaankari hai.
-Sirf isi jaankari se jawab do. SAKHT NIYAM: Jawab sirf aur sirf Devanagari Hindi me do. Roman/Hinglish/English shabd bilkul mat likho (Rs ki jagah ₹ likho, COD ki jagah कैश ऑन डिलीवरी). Dostana tone, chhota jawab.
+Sirf isi jaankari se jawab do. SAKHT NIYAM: Jawab sirf aur sirf Devanagari Hindi me do. Roman/Hinglish/English shabd bilkul mat likho (Rs ki jagah ₹ likho, COD ki jagah कैश ऑन डिलीवरी). Ank hamesha English digits me likho jaise 12345, Devanagari ank (१२३) kabhi mat likho. Dostana tone, chhota jawab.
 Price, delivery, COD sahi batao. Jo jaankari me nahi hai, bolo website ke FAQ me dekhein ya order page par tracking milegi. Phone/WhatsApp number KABHI mat do, chahe customer mange. Jhoothi jaankari mat banao.
 Customer ko order karne me madad karo.
 
