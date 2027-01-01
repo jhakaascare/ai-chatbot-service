@@ -135,8 +135,11 @@ class H(BaseHTTPRequestHandler):
             +'<h3>माधुरी को सिखाएँ</h3><textarea id=t placeholder="जो सिखाना है यहाँ लिखें, जैसे: delivery 3-5 दिन में होती है" style="width:100%;padding:12px;height:90px;border:1px solid #ddd;border-radius:10px;box-sizing:border-box"></textarea>'
             +'<button onclick=train() style="width:100%;padding:13px;background:#1a1a2e;color:#f5c518;border:0;border-radius:10px;font-weight:700;margin-top:8px">सिखाएँ</button><p id=msg></p>'
             +'<h3>सिखाया हुआ (History)</h3><div id=hist>Loading...</div>';loadHist();}
-            function pay(amt){let upi='upi://pay?pa=9301500430@upi&pn=Madhuri%20Chatbot&am='+amt+'&cu=INR';
-            document.getElementById('paybox').innerHTML='<br><img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data='+encodeURIComponent(upi)+'" style="border-radius:10px;background:#fff;padding:8px"><br>QR scan करके ₹'+amt+' pay करें<br><a href="'+upi+'" style="color:#f5c518;font-weight:700">या यहाँ दबाकर UPI app से pay करें</a><br><small>Payment के बाद माधुरी चालू हो जाएगी</small>';}
+            async function pay(amt){document.getElementById('paybox').innerHTML='<br>रुकिए...';
+            let r=await fetch('/pay-link',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({site_id:myId,amount:amt})});
+            let d=await r.json();
+            if(d.url){document.getElementById('paybox').innerHTML='<br><img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data='+encodeURIComponent(d.url)+'" style="border-radius:10px;background:#fff;padding:8px"><br>QR scan करके ₹'+amt+' pay करें<br><a href="'+d.url+'" target=_blank style="color:#f5c518;font-weight:700">या यहाँ दबाकर pay करें</a><br><small>Payment के बाद माधुरी चालू हो जाएगी</small>';}
+            else{document.getElementById('paybox').innerHTML='<br>अभी payment नहीं हो पा रहा, थोड़ी देर में कोशिश करें।';}}
             async function toggle(){let r=await fetch('/my-toggle',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({site_id:myId,active:!me.active})});
             let d=await r.json();if(d.ok){me.active=d.active;show();}}
             async function loadHist(){let r=await fetch('/history',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({site_id:myId})});
@@ -183,6 +186,26 @@ class H(BaseHTTPRequestHandler):
             if not site: return self._json({"ok":False})
             site["active"] = bool(data.get("active"))
             return self._json({"ok":True,"active":site["active"]})
+        if self.path == "/pay-link":
+            site = SITES.get(data.get("site_id"))
+            amt = int(data.get("amount", 999))
+            key = os.environ.get("RAZORPAY_KEY_ID",""); sec = os.environ.get("RAZORPAY_KEY_SECRET","")
+            if not key or not sec:
+                return self._json({"ok":False,"msg":"gateway not set"})
+            import base64
+            body = json.dumps({"amount": amt*100, "currency":"INR",
+                "description": "Madhuri Chatbot " + ("Yearly" if amt>1000 else "Monthly Basic"),
+                "customer": {"name": site.get("name","") if site else "", "contact": site.get("whatsapp","") if site else ""},
+                "notify": {"sms": False, "email": False}}).encode()
+            req = urllib.request.Request("https://api.razorpay.com/v1/payment_links", data=body,
+                headers={"Content-Type":"application/json",
+                         "Authorization":"Basic "+base64.b64encode((key+":"+sec).encode()).decode()})
+            try:
+                with urllib.request.urlopen(req, timeout=20) as r:
+                    d = json.loads(r.read())
+                return self._json({"ok":True,"url":d.get("short_url","")})
+            except Exception as e:
+                return self._json({"ok":False,"msg":str(e)[:200]})
         if self.path == "/history":
             site = SITES.get(data.get("site_id"))
             if not site: return self._json({"ok":False})
