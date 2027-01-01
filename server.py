@@ -55,7 +55,7 @@ class H(BaseHTTPRequestHandler):
             let id=n.toLowerCase().replace(/[^a-z0-9]+/g,'-');
             let r=await fetch('/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({site_id:id,name:n,whatsapp:w,url:u})});
             let d=await r.json();
-            document.getElementById('out').textContent = d.ok ? ('Ho gaya! Ye code client ki website me lagayein:\n\n<script>window.AI_CHAT={siteId:"'+id+'",name:"'+n+'"};<\/script>\n<script src="'+location.origin+'/widget.js"><\/script>') : ('Galti: '+JSON.stringify(d));}catch(e){document.getElementById('out').textContent='Galti: '+e.message+' — dobara try karein';}}
+            document.getElementById('out').textContent = d.ok ? ('Ho gaya! Ye code client ki website me lagayein: <script>window.AI_CHAT={siteId:"'+id+'",name:"'+n+'"};<\/script> <script src="'+location.origin+'/widget.js"><\/script>') : ('Galti: '+JSON.stringify(d));}catch(e){document.getElementById('out').textContent='Galti: '+e.message+' — dobara try karein';}}
             fetch('/admin/sites').then(r=>r.json()).then(d=>{document.getElementById('list').innerHTML=d.sites.map(x=>'<div style=\"border:1px solid #ddd;border-radius:8px;padding:10px;margin:6px 0\"><b>'+x.name+'</b> '+(x.active?'🟢 Chalu':'🔴 Band')+'<br>Sawal: '+x.used+' / '+x.limit+'<br>WhatsApp: '+x.whatsapp+'</div>').join('')||'Abhi koi customer nahi';});
             </script>"""
             body=html.encode(); self.send_response(200); self.send_header("Content-Type","text/html"); self.send_header("Content-Length",str(len(body))); self.end_headers(); self.wfile.write(body); return
