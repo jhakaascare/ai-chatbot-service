@@ -72,11 +72,12 @@ class H(BaseHTTPRequestHandler):
             function card(t,n,c){return '<div style="background:#fff;border-radius:12px;padding:14px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.06)"><div style="font-size:26px;font-weight:800;color:'+c+'">'+n+'</div><div style="font-size:13px;color:#666">'+t+'</div></div>';}
             function render(){let q=document.getElementById('search').value.toLowerCase();
             let act=sites.filter(x=>x.active&&daysLeft(x)>0).length;
+            let freeRun=sites.filter(x=>daysLeft(x)>=0&&daysLeft(x)<=3).length;
             let soon=sites.filter(x=>daysLeft(x)>=0&&daysLeft(x)<=7).length;
             let over=sites.filter(x=>daysLeft(x)<0).length;
             let today=new Date().toISOString().slice(0,10);
             let joinedToday=sites.filter(x=>x.joined==today).length;
-            document.getElementById('stats').innerHTML=card('कुल Customer',sites.length,'#1a1a2e')+card('Active हैं',act,'#1a9e4b')+card('7 दिन में plan खत्म',soon,'#e08a00')+card('Plan खत्म हो गया',over,'#d33')+card('आज जुड़े',joinedToday,'#1a1a2e')+card('कुल सवाल',sites.reduce((a,x)=>a+(x.used||0),0),'#1a1a2e');
+            document.getElementById('stats').innerHTML=card('कुल Customer',sites.length,'#1a1a2e')+card('Active हैं',act,'#1a9e4b')+card('Free trial चल रहा',freeRun,'#1a9e4b')+card('7 दिन में plan खत्म',soon,'#e08a00')+card('Plan खत्म हो गया',over,'#d33')+card('आज जुड़े',joinedToday,'#1a1a2e')+card('कुल सवाल',sites.reduce((a,x)=>a+(x.used||0),0),'#1a1a2e');
             let list=sites.filter(x=>x.name.toLowerCase().includes(q)).sort((a,b)=>(b.name.toLowerCase().startsWith(q)-a.name.toLowerCase().startsWith(q)));
             document.getElementById('list').innerHTML=list.map(x=>{let d=daysLeft(x);
             return '<div style="background:#fff;border-radius:12px;padding:13px;margin:8px 0;box-shadow:0 2px 8px rgba(0,0,0,.06)"><b style="font-size:16px">'+x.name+'</b> '+(x.active&&d>0?'🟢 Active':'🔴 बंद')
