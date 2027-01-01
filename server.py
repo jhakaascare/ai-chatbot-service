@@ -200,7 +200,7 @@ function showPlat(p){
 function show(){document.getElementById('loginPage').style.display='none';
             let h=document.getElementById('homePage');h.style.display='block';
             let left=me.limit-me.used;let pct=Math.min(100,Math.round(me.used/me.limit*100));
-            h.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center"><h2>💬 '+me.name+'</h2><button onclick="document.getElementById(\'svcBox\').style.display=document.getElementById(\'svcBox\').style.display==\'none\'?\'block\':\'none\'" style="background:#075E54;color:#fff;border:0;padding:10px 14px;border-radius:999px;font-weight:700">⚙️ Service बदलें</button></div><div id="svcBox" style="display:none">'+platformHTML()+'</div>'
+            h.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center"><h2>💬 '+me.name+'</h2><button onclick="document.getElementById(\\'svcBox\\').style.display=document.getElementById(\\'svcBox\\').style.display==\\'none\\'?\\'block\\':\\'none\\'" style="background:#075E54;color:#fff;border:0;padding:10px 14px;border-radius:999px;font-weight:700">⚙️ Service बदलें</button></div><div id="svcBox" style="display:none">'+platformHTML()+'</div>'
             +'<div style="background:#fff;border-radius:12px;padding:14px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 8px rgba(0,0,0,.06)"><b>माधुरी '+(me.active?'🟢 चालू है':'🔴 बंद है')+'</b>'
             +'<button onclick=toggle() style="padding:10px 18px;border:0;border-radius:999px;font-weight:700;background:'+(me.active?'#d33':'#1a9e4b')+';color:#fff">'+(me.active?'बंद करें':'चालू करें')+'</button></div>'
             +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0">'
