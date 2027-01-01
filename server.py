@@ -91,23 +91,38 @@ class H(BaseHTTPRequestHandler):
         if self.path.startswith("/my"):
             html = """<!doctype html><meta name=viewport content='width=device-width,initial-scale=1'>
             <meta charset='utf-8'><title>माधुरी — मेरा Panel</title>
-            <body style='font-family:sans-serif;max-width:520px;margin:20px auto;padding:16px;background:#f7f5ef'>
-            <h2>माधुरी — मेरा Panel</h2>
-            <p>अपना WhatsApp number डालें, आपकी दुकान खुल जाएगी।</p>
-            <input id=w placeholder='WhatsApp number' style='width:100%;padding:12px;margin:6px 0;border:1px solid #ddd;border-radius:10px;box-sizing:border-box'>
-            <input id=p type=password inputmode=numeric maxlength=6 placeholder='6 ank ka password (pehli baar naya banayein)' style='width:100%;padding:12px;margin:6px 0;border:1px solid #ddd;border-radius:10px;box-sizing:border-box'>
-            <button onclick=login() style='width:100%;padding:13px;background:#1a1a2e;color:#f5c518;border:0;border-radius:10px;font-weight:700'>Panel खोलें</button>
-            <div id=box></div>
+            <body style='font-family:sans-serif;max-width:520px;margin:0 auto;padding:16px;background:#f7f5ef;color:#1a1a2e'>
+            <div id=loginPage>
+            <h2>💬 माधुरी — मेरा Panel</h2>
+            <p>अपना WhatsApp number और password डालें।</p>
+            <input id=w placeholder='WhatsApp number' style='width:100%;padding:13px;margin:6px 0;border:1px solid #ddd;border-radius:10px;box-sizing:border-box'>
+            <input id=p type=password inputmode=numeric maxlength=6 placeholder='6 अंक का password (पहली बार नया बनाएँ)' style='width:100%;padding:13px;margin:6px 0;border:1px solid #ddd;border-radius:10px;box-sizing:border-box'>
+            <button onclick=login() style='width:100%;padding:14px;background:#1a1a2e;color:#f5c518;border:0;border-radius:10px;font-weight:700'>Panel खोलें</button>
+            <p id=err style='color:#d33'></p>
+            </div>
+            <div id=homePage style='display:none'></div>
             <script>
-            let myId='';
+            let myId='',me=null;
+            function card(t,n,c){return '<div style="background:#fff;border-radius:12px;padding:14px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.06)"><div style="font-size:24px;font-weight:800;color:'+c+'">'+n+'</div><div style="font-size:12px;color:#666">'+t+'</div></div>';}
             async function login(){let w=document.getElementById('w').value.trim();
             let r=await fetch('/my-login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({whatsapp:w,password:document.getElementById('p').value})});
             let d=await r.json();
-            if(!d.ok){document.getElementById('box').innerHTML='<p>'+(d.msg||'ये number नहीं मिला।')+'</p>';return;}
-            myId=d.site_id;
-            document.getElementById('box').innerHTML='<div style="background:#fff;border-radius:12px;padding:14px;margin:12px 0"><b>'+d.name+'</b><br>'+(d.active?'🟢 माधुरी चालू है':'🔴 माधुरी बंद है')+'<br>इस महीने के सवाल: '+d.used+' / '+d.limit+'</div>'
+            if(!d.ok){document.getElementById('err').textContent=d.msg||'ये number नहीं मिला।';return;}
+            myId=d.site_id;me=d;show();}
+            function show(){document.getElementById('loginPage').style.display='none';
+            let h=document.getElementById('homePage');h.style.display='block';
+            let left=me.limit-me.used;let pct=Math.min(100,Math.round(me.used/me.limit*100));
+            h.innerHTML='<h2>💬 '+me.name+'</h2>'
+            +'<div style="background:#fff;border-radius:12px;padding:14px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 8px rgba(0,0,0,.06)"><b>माधुरी '+(me.active?'🟢 चालू है':'🔴 बंद है')+'</b>'
+            +'<button onclick=toggle() style="padding:10px 18px;border:0;border-radius:999px;font-weight:700;background:'+(me.active?'#d33':'#1a9e4b')+';color:#fff">'+(me.active?'बंद करें':'चालू करें')+'</button></div>'
+            +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0">'
+            +card('सवाल हो गए',me.used,'#1a1a2e')+card('सवाल बाकी',left,'#1a9e4b')
+            +card('कुल शब्द (words)',me.words||0,'#1a1a2e')+card('Plan खत्म',me.expiry||'—','#e08a00')+'</div>'
+            +'<div style="background:#fff;border-radius:12px;padding:14px"><b>सवाल इस्तेमाल: '+pct+'%</b><div style="background:#eee;border-radius:999px;height:12px;margin-top:8px"><div style="background:#f5c518;height:12px;border-radius:999px;width:'+pct+'%"></div></div></div>'
             +'<h3>माधुरी को सिखाएँ</h3><textarea id=t placeholder="जो सिखाना है यहाँ लिखें, जैसे: delivery 3-5 दिन में होती है" style="width:100%;padding:12px;height:90px;border:1px solid #ddd;border-radius:10px;box-sizing:border-box"></textarea>'
             +'<button onclick=train() style="width:100%;padding:13px;background:#1a1a2e;color:#f5c518;border:0;border-radius:10px;font-weight:700;margin-top:8px">सिखाएँ</button><p id=msg></p>';}
+            async function toggle(){let r=await fetch('/my-toggle',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({site_id:myId,active:!me.active})});
+            let d=await r.json();if(d.ok){me.active=d.active;show();}}
             async function train(){let t=document.getElementById('t').value;
             let r=await fetch('/train',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({site_id:myId,text:t})});
             let d=await r.json();document.getElementById('msg').textContent=d.ok?'हो गया! माधुरी सीख गई।':'गलती हो गई, फिर कोशिश करें।';}
@@ -138,8 +153,13 @@ class H(BaseHTTPRequestHandler):
                         v["password"] = pw
                     elif v["password"] != pw:
                         return self._json({"ok":False,"msg":"Password galat hai."})
-                    return self._json({"ok":True,"site_id":k,"name":v.get("name"),"active":v.get("active",True),"used":v.get("used",0),"limit":v.get("limit",2500)})
+                    return self._json({"ok":True,"site_id":k,"name":v.get("name"),"active":v.get("active",True),"used":v.get("used",0),"limit":v.get("limit",2500),"words":v.get("words",0),"expiry":v.get("expiry","")})
             return self._json({"ok":False,"msg":"Ye number nahi mila."})
+        if self.path == "/my-toggle":
+            site = SITES.get(data.get("site_id"))
+            if not site: return self._json({"ok":False})
+            site["active"] = bool(data.get("active"))
+            return self._json({"ok":True,"active":site["active"]})
         if self.path == "/train":  # {site_id, text}
             site = SITES.get(data.get("site_id"))
             if not site: return self._json({"error": "site not registered"}, 404)
@@ -167,7 +187,9 @@ class H(BaseHTTPRequestHandler):
             if not site.get("active", True):
                 return self._json({"answer": "Namaste! Abhi chat band hai. Kripya WhatsApp " + site.get("whatsapp","") + " par message kijiye, wahi se jawab milega."})
             try:
-                return self._json({"answer": ask_ai(site, data["question"])})
+                ans = ask_ai(site, data["question"])
+                site["words"] = site.get("words",0) + len(str(data["question"]).split()) + len(ans.split())
+                return self._json({"answer": ans})
             except Exception as e:
                 return self._json({"error": str(e)[:300]}, 500)
         self._json({"error": "not found"}, 404)
