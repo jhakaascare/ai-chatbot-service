@@ -7,6 +7,23 @@ KEY = os.environ.get("GEMINI_API_KEY", "")
 MODEL = "gemini-3.5-flash-lite"
 SITES = {}  # site_id -> {name, whatsapp, knowledge}
 
+SB_URL=os.environ.get("SUPABASE_URL",""); SB_KEY=os.environ.get("SUPABASE_KEY","")
+def sb(method,path,data=None):
+    if not SB_URL or not SB_KEY: return None
+    req=urllib.request.Request(SB_URL+"/rest/v1/"+path,method=method,
+      data=json.dumps(data).encode() if data is not None else None,
+      headers={"apikey":SB_KEY,"Authorization":"Bearer "+SB_KEY,"Content-Type":"application/json","Prefer":"resolution=merge-duplicates"})
+    try: return json.loads(urllib.request.urlopen(req,timeout=15).read() or b"[]")
+    except Exception: return None
+def save_site(sid):
+    site=SITES.get(sid)
+    if site: sb("POST","sites",[{"id":sid,"data":site}])
+def load_sites():
+    rows=sb("GET","sites?select=id,data")
+    if rows:
+        for r in rows: SITES[r["id"]]=r["data"]
+
+
 def fetch_text(url):
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
     html = urllib.request.urlopen(req, timeout=20).read().decode("utf-8", "ignore")
@@ -376,6 +393,7 @@ SITES["yaade-studio"] = {
 }
 
 
+load_sites()
 if __name__ == "__main__":
     print("Chatbot server on :8787, key set:", bool(KEY))
     HTTPServer(("0.0.0.0", int(os.environ.get("PORT", 8787))), H).serve_forever()
