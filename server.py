@@ -28,7 +28,14 @@ CUSTOMER KA SAWAL: {question}"""
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent?key={KEY}"
     req = urllib.request.Request(url, data=body, headers={"Content-Type": "application/json"})
     data = json.loads(urllib.request.urlopen(req, timeout=30).read())
-    return data["candidates"][0]["content"]["parts"][0]["text"]
+    ans = data["candidates"][0]["content"]["parts"][0]["text"]
+    if re.search(r"[A-Za-z]{3,}", ans.replace("ml","")):
+        fix = "Is jawab ko sirf Devanagari Hindi me dobara likho, ank 12345 jaise rakho, ek bhi English/Roman shabd nahi: " + ans
+        body2 = json.dumps({"contents": [{"parts": [{"text": fix}]}]}).encode()
+        req2 = urllib.request.Request(url, data=body2, headers={"Content-Type": "application/json"})
+        data2 = json.loads(urllib.request.urlopen(req2, timeout=30).read())
+        ans = data2["candidates"][0]["content"]["parts"][0]["text"]
+    return ans
 
 class H(BaseHTTPRequestHandler):
     def _json(self, obj, code=200):
