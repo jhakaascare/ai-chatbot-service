@@ -56,6 +56,10 @@ class H(BaseHTTPRequestHandler):
             <input id=u placeholder='Website link https://...' style='width:100%;padding:10px;margin:6px 0'>
             <input id=w placeholder='WhatsApp number' style='width:100%;padding:10px;margin:6px 0'>
             <button onclick=add() style='width:100%;padding:12px;background:#111;color:#f5c518;border:0;border-radius:8px'>Client jodein + Code banayein</button>
+            <h3>Madhuri ko sikhayein (Train)</h3>
+            <input id=tid placeholder='Dukaan ka naam (jese Jhakaascare)' style='width:100%;padding:10px;margin:6px 0'>
+            <textarea id=ttext placeholder='Jo sikhana hai yaha likho, jese: Delivery 3-5 din me hoti hai. Sunday band rehta hai.' style='width:100%;padding:10px;margin:6px 0;height:80px'></textarea>
+            <button onclick=train() style='width:100%;padding:12px;background:#111;color:#f5c518;border:0;border-radius:8px'>Sikhayein</button>
             <h3>Saare Customer</h3><div id=list>Loading...</div><pre id=out style='white-space:pre-wrap;background:#f4f4f4;padding:12px;border-radius:8px'></pre>
             <script>
             async function add(){document.getElementById('out').textContent='Rukiye... website padh raha hu, 30-60 second lag sakte hain';try{let n=document.getElementById('n').value,u=document.getElementById('u').value,w=document.getElementById('w').value;
@@ -63,6 +67,9 @@ class H(BaseHTTPRequestHandler):
             let r=await fetch('/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({site_id:id,name:n,whatsapp:w,url:u})});
             let d=await r.json();
             document.getElementById('out').textContent = d.ok ? ('Ho gaya! Ye code client ki website me lagayein: <script>window.AI_CHAT={siteId:"'+id+'",name:"'+n+'"};<\/script> <script src="'+location.origin+'/widget.js"><\/script>') : ('Galti: '+JSON.stringify(d));}catch(e){document.getElementById('out').textContent='Galti: '+e.message+' — dobara try karein';}}
+            async function train(){let id=document.getElementById('tid').value.toLowerCase().replace(/[^a-z0-9]+/g,'-');let t=document.getElementById('ttext').value;
+            let r=await fetch('/train',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({site_id:id,text:t})});
+            let d=await r.json();document.getElementById('out').textContent=d.ok?'Ho gaya! Madhuri seekh gayi.':'Galti: '+JSON.stringify(d);}
             fetch('/admin/sites').then(r=>r.json()).then(d=>{document.getElementById('list').innerHTML=d.sites.map(x=>'<div style=\"border:1px solid #ddd;border-radius:8px;padding:10px;margin:6px 0\"><b>'+x.name+'</b> '+(x.active?'🟢 Chalu':'🔴 Band')+'<br>Sawal: '+x.used+' / '+x.limit+'<br>WhatsApp: '+x.whatsapp+'</div>').join('')||'Abhi koi customer nahi';});
             </script>"""
             body=html.encode(); self.send_response(200); self.send_header("Content-Type","text/html"); self.send_header("Content-Length",str(len(body))); self.end_headers(); self.wfile.write(body); return
@@ -81,6 +88,11 @@ class H(BaseHTTPRequestHandler):
         self.send_response(200); self.end_headers()
     def do_POST(self):
         data = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
+        if self.path == "/train":  # {site_id, text}
+            site = SITES.get(data.get("site_id"))
+            if not site: return self._json({"error": "site not registered"}, 404)
+            site["knowledge"] = site.get("knowledge","") + "\nMALIK NE SIKHAYA: " + str(data.get("text",""))[:5000]
+            return self._json({"ok": True})
         if self.path == "/admin/toggle":  # {site_id, active, token}
             if data.get("token") != os.environ.get("ADMIN_TOKEN", "") or not os.environ.get("ADMIN_TOKEN"):
                 return self._json({"error": "unauthorized"}, 401)
