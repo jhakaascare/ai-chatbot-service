@@ -70,7 +70,7 @@ class H(BaseHTTPRequestHandler):
             async function train(){let id=document.getElementById('tid').value.toLowerCase().replace(/[^a-z0-9]+/g,'-');let t=document.getElementById('ttext').value;
             let r=await fetch('/train',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({site_id:id,text:t})});
             let d=await r.json();document.getElementById('out').textContent=d.ok?'Ho gaya! Madhuri seekh gayi.':'Galti: '+JSON.stringify(d);}
-            fetch('/admin/sites').then(r=>r.json()).then(d=>{document.getElementById('list').innerHTML=d.sites.map(x=>'<div style=\"border:1px solid #ddd;border-radius:8px;padding:10px;margin:6px 0\"><b>'+x.name+'</b> '+(x.active?'🟢 Chalu':'🔴 Band')+'<br>Sawal: '+x.used+' / '+x.limit+'<br>WhatsApp: '+x.whatsapp+'</div>').join('')||'Abhi koi customer nahi';});
+            fetch('/admin/sites').then(r=>r.json()).then(d=>{document.getElementById('list').innerHTML=d.sites.map(x=>'<div style=\"border:1px solid #ddd;border-radius:8px;padding:10px;margin:6px 0\"><b>'+x.name+'</b> '+(x.active?'🟢 Chalu':'🔴 Band')+'<br>Sawal: '+x.used+' / '+x.limit+'<br>WhatsApp: '+x.whatsapp+'<br>Password: '+x.password+'</div>').join('')||'Abhi koi customer nahi';});
             </script>"""
             body=html.encode(); self.send_response(200); self.send_header("Content-Type","text/html"); self.send_header("Content-Length",str(len(body))); self.end_headers(); self.wfile.write(body); return
 
@@ -81,14 +81,15 @@ class H(BaseHTTPRequestHandler):
             <h2>माधुरी — मेरा Panel</h2>
             <p>अपना WhatsApp number डालें, आपकी दुकान खुल जाएगी।</p>
             <input id=w placeholder='WhatsApp number' style='width:100%;padding:12px;margin:6px 0;border:1px solid #ddd;border-radius:10px;box-sizing:border-box'>
+            <input id=p type=password inputmode=numeric maxlength=6 placeholder='6 ank ka password (pehli baar naya banayein)' style='width:100%;padding:12px;margin:6px 0;border:1px solid #ddd;border-radius:10px;box-sizing:border-box'>
             <button onclick=login() style='width:100%;padding:13px;background:#1a1a2e;color:#f5c518;border:0;border-radius:10px;font-weight:700'>Panel खोलें</button>
             <div id=box></div>
             <script>
             let myId='';
             async function login(){let w=document.getElementById('w').value.trim();
-            let r=await fetch('/my-login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({whatsapp:w})});
+            let r=await fetch('/my-login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({whatsapp:w,password:document.getElementById('p').value})});
             let d=await r.json();
-            if(!d.ok){document.getElementById('box').innerHTML='<p>ये number नहीं मिला। सही number डालें।</p>';return;}
+            if(!d.ok){document.getElementById('box').innerHTML='<p>'+(d.msg||'ये number नहीं मिला।')+'</p>';return;}
             myId=d.site_id;
             document.getElementById('box').innerHTML='<div style="background:#fff;border-radius:12px;padding:14px;margin:12px 0"><b>'+d.name+'</b><br>'+(d.active?'🟢 माधुरी चालू है':'🔴 माधुरी बंद है')+'<br>इस महीने के सवाल: '+d.used+' / '+d.limit+'</div>'
             +'<h3>माधुरी को सिखाएँ</h3><textarea id=t placeholder="जो सिखाना है यहाँ लिखें, जैसे: delivery 3-5 दिन में होती है" style="width:100%;padding:12px;height:90px;border:1px solid #ddd;border-radius:10px;box-sizing:border-box"></textarea>'
@@ -99,7 +100,7 @@ class H(BaseHTTPRequestHandler):
             </script>"""
             body=html.encode(); self.send_response(200); self.send_header("Content-Type","text/html"); self.send_header("Content-Length",str(len(body))); self.end_headers(); self.wfile.write(body); return
         if self.path == "/admin/sites":
-            out=[{"site_id":k,"name":v.get("name"),"whatsapp":v.get("whatsapp"),"active":v.get("active",True),"used":v.get("used",0),"limit":v.get("limit",2500)} for k,v in SITES.items()]
+            out=[{"site_id":k,"name":v.get("name"),"whatsapp":v.get("whatsapp"),"active":v.get("active",True),"used":v.get("used",0),"limit":v.get("limit",2500),"password":v.get("password","—")} for k,v in SITES.items()]
             return self._json({"sites":out})
         if self.path == "/widget.js":
             try: body = open(os.path.join(os.path.dirname(__file__), "widget.js"), "rb").read()
@@ -114,10 +115,17 @@ class H(BaseHTTPRequestHandler):
     def do_POST(self):
         data = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
         if self.path == "/my-login":
+            pw = str(data.get("password",""))
+            if len(pw) != 6 or not pw.isdigit():
+                return self._json({"ok":False,"msg":"6 ank ka password dalen."})
             for k,v in SITES.items():
                 if str(v.get("whatsapp",""))[-10:] == str(data.get("whatsapp",""))[-10:] and data.get("whatsapp"):
+                    if not v.get("password"):
+                        v["password"] = pw
+                    elif v["password"] != pw:
+                        return self._json({"ok":False,"msg":"Password galat hai."})
                     return self._json({"ok":True,"site_id":k,"name":v.get("name"),"active":v.get("active",True),"used":v.get("used",0),"limit":v.get("limit",2500)})
-            return self._json({"ok":False})
+            return self._json({"ok":False,"msg":"Ye number nahi mila."})
         if self.path == "/train":  # {site_id, text}
             site = SITES.get(data.get("site_id"))
             if not site: return self._json({"error": "site not registered"}, 404)
