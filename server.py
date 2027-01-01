@@ -65,7 +65,7 @@ class H(BaseHTTPRequestHandler):
             <p style='font-size:13px;color:#ccc;margin-top:10px'>कोई card नहीं चाहिए · 2 मिनट में setup</p></div>
             <div style='background:#ECE5DD;border-radius:16px;padding:16px;margin:16px 0'>
 <div style='text-align:center;font-weight:800;margin-bottom:12px'>देखिए माधुरी कैसे बात करती है 👇</div>
-<div id='demoChat' style='height:260px;overflow:hidden'></div>
+<div style='background:#075E54;color:#fff;border-radius:12px 12px 0 0;padding:10px 14px;font-weight:700'>💬 माधुरी <small style='font-weight:400'>online</small></div><div id='demoChat' style='height:260px;overflow:hidden;background:#ECE5DD;padding:10px;border-radius:0 0 12px 12px'></div><div style='display:flex;gap:8px;margin-top:8px'><div style='flex:1;background:#fff;border-radius:999px;padding:10px 14px;color:#888;font-size:14px'>Message लिखें...</div><div style='background:#25D366;color:#fff;border-radius:50%;width:42px;height:42px;display:flex;align-items:center;justify-content:center;font-size:18px'>➤</div></div>
 <script>
 var msgs=[['c','भैया gel कितने का है?'],['m','नमस्ते! मैं माधुरी बोल रही हूँ। gel prepaid ₹299 में घर पहुँचेगा, delivery free है।'],['c','COD है क्या?'],['m','हाँ, ₹29 अभी और ₹320 delivery पर। order करूँ?']];
 var i=0;function step(){if(i>=msgs.length){setTimeout(function(){document.getElementById('demoChat').innerHTML='';i=0;step();},4000);return;}
@@ -182,25 +182,25 @@ step();
             function platformHTML(){
  return '<div style="background:#fff;border-radius:12px;padding:14px;margin:12px 0"><b>मेरी services</b><br><small>एक या ज़्यादा चुन सकते हैं — ऊपर से बदलें</small>'
  +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">'
- +'<button onclick="showPlat(\\'shopify\\')" style="padding:14px;border-radius:10px;border:1px solid #ddd;background:#f4fbf4;font-weight:700">🟢 Shopify</button>'
- +'<button onclick="showPlat(\\'wordpress\\')" style="padding:14px;border-radius:10px;border:1px solid #ddd;background:#f0f6fb;font-weight:700">🔵 WordPress</button>'
- +'<button onclick="showPlat(\\'woocommerce\\')" style="padding:14px;border-radius:10px;border:1px solid #ddd;background:#f7f0fb;font-weight:700">🟣 WooCommerce</button>'
- +'<button onclick="showPlat(\\'whatsapp\\')" style="padding:14px;border-radius:10px;border:1px solid #ddd;background:#e9fbe9;font-weight:700">💬 WhatsApp</button></div>'
+ +'<button onclick="showPlat(\\'shopify\\')" style="padding:14px;border-radius:10px;border:1px solid #ddd;background:#f4fbf4;font-weight:700"><img src=https://cdn.simpleicons.org/shopify/95BF47 width=20 style=vertical-align:middle> Shopify</button>'
+ +'<button onclick="showPlat(\\'wordpress\\')" style="padding:14px;border-radius:10px;border:1px solid #ddd;background:#f0f6fb;font-weight:700"><img src=https://cdn.simpleicons.org/wordpress/21759B width=20 style=vertical-align:middle> WordPress</button>'
+ +'<button onclick="showPlat(\\'woocommerce\\')" style="padding:14px;border-radius:10px;border:1px solid #ddd;background:#f7f0fb;font-weight:700"><img src=https://cdn.simpleicons.org/woocommerce/96588A width=20 style=vertical-align:middle> WooCommerce</button>'
+ +'<button onclick="showPlat(\\'whatsapp\\')" style="padding:14px;border-radius:10px;border:1px solid #ddd;background:#e9fbe9;font-weight:700"><img src=https://cdn.simpleicons.org/whatsapp/25D366 width=20 style=vertical-align:middle> WhatsApp</button></div>'
  +'<div id="platBox" style="margin-top:12px"></div></div>';
 }
 function showPlat(p){
  var code='&lt;script&gt;window.AI_CHAT={siteId:"'+myId+'",name:"'+me.name+'"};&lt;/script&gt; &lt;script src="'+location.origin+'/widget.js"&gt;&lt;/script&gt;';
  var h='';
- if(p=='shopify') h='<b>🟢 Shopify पर लगाएँ</b><br><br>1. Shopify admin → Online Store → Customize<br>2. Add section → Custom Liquid<br>3. नीचे वाला code डालकर Save करें<pre style="white-space:pre-wrap;background:#f4f4f4;padding:10px;border-radius:8px;font-size:12px">'+code+'</pre>';
- if(p=='wordpress') h='<b>🔵 WordPress पर लगाएँ</b><br><br>1. WordPress admin → Appearance → Theme File Editor<br>2. footer.php खोलें<br>3. &lt;/body&gt; से पहले ये code डालकर Update करें<pre style="white-space:pre-wrap;background:#f4f4f4;padding:10px;border-radius:8px;font-size:12px">'+code+'</pre><small>या Insert Headers and Footers plugin में Footer में डालें।</small>';
- if(p=='woocommerce') h='<b>🟣 WooCommerce पर लगाएँ</b><br><br>1. WordPress admin → Appearance → Theme File Editor<br>2. footer.php खोलें<br>3. &lt;/body&gt; से पहले ये code डालकर Save करें<pre style="white-space:pre-wrap;background:#f4f4f4;padding:10px;border-radius:8px;font-size:12px">'+code+'</pre><small>माधुरी आपकी दुकान के product और price पढ़कर जवाब देगी।</small>';
- if(p=='whatsapp') h='<b>💬 WhatsApp पर लगाएँ</b><br><br>1. एक अलग SIM number तैयार रखें जो WhatsApp पर न हो<br>2. Meta Business account बनाएँ<br>3. हमसे संपर्क करें — हम आपका number माधुरी से जोड़ देंगे<br>4. फिर customer WhatsApp पर पूछेगा, माधुरी वहीं जवाब देगी<br><br><small>WhatsApp setup में 1-2 दिन लगते हैं।</small>';
+ if(p=='shopify') h='<b><img src=https://cdn.simpleicons.org/shopify/95BF47 width=20 style=vertical-align:middle> Shopify पर लगाएँ</b><br><br>1. Shopify admin → Online Store → Customize<br>2. Add section → Custom Liquid<br>3. नीचे वाला code डालकर Save करें<pre style="white-space:pre-wrap;background:#f4f4f4;padding:10px;border-radius:8px;font-size:12px">'+code+'</pre>';
+ if(p=='wordpress') h='<b><img src=https://cdn.simpleicons.org/wordpress/21759B width=20 style=vertical-align:middle> WordPress पर लगाएँ</b><br><br>1. WordPress admin → Appearance → Theme File Editor<br>2. footer.php खोलें<br>3. &lt;/body&gt; से पहले ये code डालकर Update करें<pre style="white-space:pre-wrap;background:#f4f4f4;padding:10px;border-radius:8px;font-size:12px">'+code+'</pre><small>या Insert Headers and Footers plugin में Footer में डालें।</small>';
+ if(p=='woocommerce') h='<b><img src=https://cdn.simpleicons.org/woocommerce/96588A width=20 style=vertical-align:middle> WooCommerce पर लगाएँ</b><br><br>1. WordPress admin → Appearance → Theme File Editor<br>2. footer.php खोलें<br>3. &lt;/body&gt; से पहले ये code डालकर Save करें<pre style="white-space:pre-wrap;background:#f4f4f4;padding:10px;border-radius:8px;font-size:12px">'+code+'</pre><small>माधुरी आपकी दुकान के product और price पढ़कर जवाब देगी।</small>';
+ if(p=='whatsapp') h='<b><img src=https://cdn.simpleicons.org/whatsapp/25D366 width=20 style=vertical-align:middle> WhatsApp पर लगाएँ</b><br><br>1. एक अलग SIM number तैयार रखें जो WhatsApp पर न हो<br>2. Meta Business account बनाएँ<br>3. हमसे संपर्क करें — हम आपका number माधुरी से जोड़ देंगे<br>4. फिर customer WhatsApp पर पूछेगा, माधुरी वहीं जवाब देगी<br><br><small>WhatsApp setup में 1-2 दिन लगते हैं।</small>';
  document.getElementById('platBox').innerHTML=h;
 }
 function show(){document.getElementById('loginPage').style.display='none';
             let h=document.getElementById('homePage');h.style.display='block';
             let left=me.limit-me.used;let pct=Math.min(100,Math.round(me.used/me.limit*100));
-            h.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center"><h2>💬 '+me.name+'</h2><button onclick="document.getElementById(\\'svcBox\\').style.display=document.getElementById(\\'svcBox\\').style.display==\\'none\\'?\\'block\\':\\'none\\'" style="background:#075E54;color:#fff;border:0;padding:10px 14px;border-radius:999px;font-weight:700">⚙️ Service बदलें</button></div><div id="svcBox" style="display:none">'+platformHTML()+'</div>'
+            h.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center"><h2>💬 '+me.name+'</h2><button onclick="document.getElementById(\\'svcBox\\').style.display=document.getElementById(\\'svcBox\\').style.display==\\'none\\'?\\'block\\':\\'none\\'" style="background:#075E54;color:#fff;border:0;padding:10px 14px;border-radius:999px;font-weight:700">⚙️ Service चुनें</button></div><div id="svcBox" style="display:none">'+platformHTML()+'</div>'
             +'<div style="background:#fff;border-radius:12px;padding:14px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 8px rgba(0,0,0,.06)"><b>माधुरी '+(me.active?'🟢 चालू है':'🔴 बंद है')+'</b>'
             +'<button onclick=toggle() style="padding:10px 18px;border:0;border-radius:999px;font-weight:700;background:'+(me.active?'#d33':'#1a9e4b')+';color:#fff">'+(me.active?'बंद करें':'चालू करें')+'</button></div>'
             +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0">'
