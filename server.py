@@ -110,11 +110,13 @@ SITES["yaade-studio"] = {
     Personalized hai isliye return nahi, print/delivery me galti ho to theek karke denge."""
 }
 
-if __name__ == "__main__":
-    print("Chatbot server on :8787, key set:", bool(KEY))
-    HTTPServer(("0.0.0.0", int(os.environ.get("PORT", 8787))), H).serve_forever()
 
 SITES["jhakaascare"] = {
     "name": "Jhakaascare", "whatsapp": "9301500430", "active": True, "limit": 2500,
     "knowledge": "Jhakaas Dental Care Gel 25ml. Prepaid Rs299 free delivery. COD total Rs349 = Rs29 advance + Rs320 delivery par. Combo 2 pack prepaid Rs499 free delivery, COD Rs29 + Rs470. Order website se hota hai. Gutka tambaku cigarette se peele daant saaf karne ke liye gel hai. Delivery pure India me. Order tracking ke liye WhatsApp 9301500430 par order number bhejein.",
 }
+
+if __name__ == "__main__":
+    print("Chatbot server on :8787, key set:", bool(KEY))
+    HTTPServer(("0.0.0.0", int(os.environ.get("PORT", 8787))), H).serve_forever()
+
