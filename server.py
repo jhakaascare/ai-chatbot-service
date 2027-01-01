@@ -39,6 +39,9 @@ class H(BaseHTTPRequestHandler):
         self.send_header("Access-Control-Allow-Headers", "Content-Type")
         self.end_headers(); self.wfile.write(b)
     def do_OPTIONS(self): self._json({})
+    def do_GET(self): self._json({"ok": True, "service": "ai-chatbot", "key_set": bool(KEY)})
+    def do_HEAD(self):
+        self.send_response(200); self.end_headers()
     def do_POST(self):
         data = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
         if self.path == "/register":  # {site_id,name,whatsapp,url}
@@ -48,7 +51,10 @@ class H(BaseHTTPRequestHandler):
         if self.path == "/chat":  # {site_id,question}
             site = SITES.get(data.get("site_id"))
             if not site: return self._json({"error": "site not registered"}, 404)
-            return self._json({"answer": ask_ai(site, data["question"])})
+            try:
+                return self._json({"answer": ask_ai(site, data["question"])})
+            except Exception as e:
+                return self._json({"error": str(e)[:300]}, 500)
         self._json({"error": "not found"}, 404)
 
 
