@@ -1,6 +1,6 @@
 # AI Website Chatbot server - reads a website, answers with Gemini
 # Run: GEMINI_API_KEY=xxx python3 server.py  (port 8787)
-import os, json, re, urllib.request
+import os, json, re, urllib.request, datetime
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 KEY = os.environ.get("GEMINI_API_KEY", "")
@@ -49,28 +49,42 @@ class H(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path == "/panel":
             html = """<!doctype html><meta name=viewport content='width=device-width,initial-scale=1'>
-            <meta charset='utf-8'><title>AI Chatbot Panel</title><body style='font-family:sans-serif;max-width:520px;margin:20px auto;padding:16px'>
-            <h2>AI Chatbot — Client Panel</h2>
-            <p>Naya client jodein: dukaan ka naam, website link, WhatsApp number bharein. Install code apne aap ban jayega.</p>
-            <input id=n placeholder='Dukaan ka naam' style='width:100%;padding:10px;margin:6px 0'>
-            <input id=u placeholder='Website link https://...' style='width:100%;padding:10px;margin:6px 0'>
-            <input id=w placeholder='WhatsApp number' style='width:100%;padding:10px;margin:6px 0'>
-            <button onclick=add() style='width:100%;padding:12px;background:#111;color:#f5c518;border:0;border-radius:8px'>Client jodein + Code banayein</button>
-            <h3>Madhuri ko sikhayein (Train)</h3>
-            <input id=tid placeholder='Dukaan ka naam (jese Jhakaascare)' style='width:100%;padding:10px;margin:6px 0'>
-            <textarea id=ttext placeholder='Jo sikhana hai yaha likho, jese: Delivery 3-5 din me hoti hai. Sunday band rehta hai.' style='width:100%;padding:10px;margin:6px 0;height:80px'></textarea>
-            <button onclick=train() style='width:100%;padding:12px;background:#111;color:#f5c518;border:0;border-radius:8px'>Sikhayein</button>
-            <h3>Saare Customer</h3><div id=list>Loading...</div><pre id=out style='white-space:pre-wrap;background:#f4f4f4;padding:12px;border-radius:8px'></pre>
+            <meta charset='utf-8'><title>माधुरी — Developer Panel</title>
+            <body style='font-family:sans-serif;max-width:560px;margin:0 auto;padding:16px;background:#f7f5ef;color:#1a1a2e'>
+            <h2 style='margin:6px 0'>💬 माधुरी — Developer Panel</h2>
+            <input id=search oninput=render() placeholder='🔍 दुकान का नाम खोजें...' style='width:100%;padding:13px;border:2px solid #f5c518;border-radius:12px;box-sizing:border-box;font-size:15px;background:#fff'>
+            <div id=stats style='display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0'></div>
+            <h3>सारे Customer</h3><div id=list>Loading...</div>
+            <h3>नया Client जोड़ें</h3>
+            <input id=n placeholder='दुकान का नाम' style='width:100%;padding:12px;margin:5px 0;border:1px solid #ddd;border-radius:10px;box-sizing:border-box'>
+            <input id=u placeholder='Website link https://...' style='width:100%;padding:12px;margin:5px 0;border:1px solid #ddd;border-radius:10px;box-sizing:border-box'>
+            <input id=w placeholder='WhatsApp number' style='width:100%;padding:12px;margin:5px 0;border:1px solid #ddd;border-radius:10px;box-sizing:border-box'>
+            <button onclick=add() style='width:100%;padding:13px;background:#1a1a2e;color:#f5c518;border:0;border-radius:10px;font-weight:700'>Client जोड़ें + Code बनाएँ</button>
+            <pre id=out style='white-space:pre-wrap;background:#fff;padding:12px;border-radius:10px'></pre>
             <script>
-            async function add(){document.getElementById('out').textContent='Rukiye... website padh raha hu, 30-60 second lag sakte hain';try{let n=document.getElementById('n').value,u=document.getElementById('u').value,w=document.getElementById('w').value;
+            let sites=[];
+            function daysLeft(x){if(!x.expiry)return 999;return Math.ceil((new Date(x.expiry)-new Date())/86400000);}
+            function card(t,n,c){return '<div style="background:#fff;border-radius:12px;padding:14px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.06)"><div style="font-size:26px;font-weight:800;color:'+c+'">'+n+'</div><div style="font-size:13px;color:#666">'+t+'</div></div>';}
+            function render(){let q=document.getElementById('search').value.toLowerCase();
+            let act=sites.filter(x=>x.active&&daysLeft(x)>0).length;
+            let soon=sites.filter(x=>daysLeft(x)>=0&&daysLeft(x)<=7).length;
+            let over=sites.filter(x=>daysLeft(x)<0).length;
+            let today=new Date().toISOString().slice(0,10);
+            let joinedToday=sites.filter(x=>x.joined==today).length;
+            document.getElementById('stats').innerHTML=card('कुल Customer',sites.length,'#1a1a2e')+card('Active हैं',act,'#1a9e4b')+card('7 दिन में plan खत्म',soon,'#e08a00')+card('Plan खत्म हो गया',over,'#d33')+card('आज जुड़े',joinedToday,'#1a1a2e')+card('कुल सवाल',sites.reduce((a,x)=>a+(x.used||0),0),'#1a1a2e');
+            let list=sites.filter(x=>x.name.toLowerCase().includes(q)).sort((a,b)=>(b.name.toLowerCase().startsWith(q)-a.name.toLowerCase().startsWith(q)));
+            document.getElementById('list').innerHTML=list.map(x=>{let d=daysLeft(x);
+            return '<div style="background:#fff;border-radius:12px;padding:13px;margin:8px 0;box-shadow:0 2px 8px rgba(0,0,0,.06)"><b style="font-size:16px">'+x.name+'</b> '+(x.active&&d>0?'🟢 Active':'🔴 बंद')
+            +'<br>सवाल: '+x.used+' / '+x.limit+'<br>WhatsApp: '+x.whatsapp+'<br>Password: '+x.password
+            +'<br>Plan: '+(x.expiry?x.expiry+' तक ('+(d<0?'खत्म हो गया':d+' दिन बचे')+')':'—')+'</div>';}).join('')||'कोई customer नहीं मिला';}
+            async function add(){document.getElementById('out').textContent='रुकिए... website पढ़ रही हूँ, 30-60 second लग सकते हैं';try{let n=document.getElementById('n').value,u=document.getElementById('u').value,w=document.getElementById('w').value;
             let id=n.toLowerCase().replace(/[^a-z0-9]+/g,'-');
             let r=await fetch('/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({site_id:id,name:n,whatsapp:w,url:u})});
             let d=await r.json();
-            document.getElementById('out').textContent = d.ok ? ('Ho gaya! Ye code client ki website me lagayein: <script>window.AI_CHAT={siteId:"'+id+'",name:"'+n+'"};<\/script> <script src="'+location.origin+'/widget.js"><\/script>') : ('Galti: '+JSON.stringify(d));}catch(e){document.getElementById('out').textContent='Galti: '+e.message+' — dobara try karein';}}
-            async function train(){let id=document.getElementById('tid').value.toLowerCase().replace(/[^a-z0-9]+/g,'-');let t=document.getElementById('ttext').value;
-            let r=await fetch('/train',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({site_id:id,text:t})});
-            let d=await r.json();document.getElementById('out').textContent=d.ok?'Ho gaya! Madhuri seekh gayi.':'Galti: '+JSON.stringify(d);}
-            fetch('/admin/sites').then(r=>r.json()).then(d=>{document.getElementById('list').innerHTML=d.sites.map(x=>'<div style=\"border:1px solid #ddd;border-radius:8px;padding:10px;margin:6px 0\"><b>'+x.name+'</b> '+(x.active?'🟢 Chalu':'🔴 Band')+'<br>Sawal: '+x.used+' / '+x.limit+'<br>WhatsApp: '+x.whatsapp+'<br>Password: '+x.password+'</div>').join('')||'Abhi koi customer nahi';});
+            document.getElementById('out').textContent = d.ok ? ('हो गया! ये code client की website में लगाएँ: <script>window.AI_CHAT={siteId:"'+id+'",name:"'+n+'"};<\/script> <script src="'+location.origin+'/widget.js"><\/script>') : ('गलती: '+JSON.stringify(d));
+            load();}catch(e){document.getElementById('out').textContent='गलती: '+e.message;}}
+            function load(){fetch('/admin/sites').then(r=>r.json()).then(d=>{sites=d.sites;render();});}
+            load();
             </script>"""
             body=html.encode(); self.send_response(200); self.send_header("Content-Type","text/html"); self.send_header("Content-Length",str(len(body))); self.end_headers(); self.wfile.write(body); return
 
@@ -100,7 +114,7 @@ class H(BaseHTTPRequestHandler):
             </script>"""
             body=html.encode(); self.send_response(200); self.send_header("Content-Type","text/html"); self.send_header("Content-Length",str(len(body))); self.end_headers(); self.wfile.write(body); return
         if self.path == "/admin/sites":
-            out=[{"site_id":k,"name":v.get("name"),"whatsapp":v.get("whatsapp"),"active":v.get("active",True),"used":v.get("used",0),"limit":v.get("limit",2500),"password":v.get("password","—")} for k,v in SITES.items()]
+            out=[{"site_id":k,"name":v.get("name"),"whatsapp":v.get("whatsapp"),"active":v.get("active",True),"used":v.get("used",0),"limit":v.get("limit",2500),"password":v.get("password","—"),"joined":v.get("joined",""),"expiry":v.get("expiry","")} for k,v in SITES.items()]
             return self._json({"sites":out})
         if self.path == "/widget.js":
             try: body = open(os.path.join(os.path.dirname(__file__), "widget.js"), "rb").read()
@@ -140,6 +154,8 @@ class H(BaseHTTPRequestHandler):
             return self._json({"ok": True, "site_id": data["site_id"], "active": site["active"]})
         if self.path == "/register":  # {site_id,name,whatsapp,url}
             SITES[data["site_id"]] = {"name": data["name"], "whatsapp": data["whatsapp"],
+                                      "joined": datetime.date.today().isoformat(),
+                                      "expiry": (datetime.date.today()+datetime.timedelta(days=30)).isoformat(),
                                       "knowledge": fetch_text(data["url"])}
             return self._json({"ok": True, "chars": len(SITES[data["site_id"]]["knowledge"])})
         if self.path == "/chat":  # {site_id,question}
