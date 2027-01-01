@@ -72,13 +72,13 @@ class H(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path in ("/", "/madhuri", "/madhuri-chatbot"):
             html = """<!doctype html><meta name=viewport content='width=device-width,initial-scale=1'>
-            <meta charset='utf-8'><title>Madhuri Chatbot — आपकी website की AI दोस्त</title>
+            <meta charset='utf-8'><title>Madhuri Chatbot — पूरे हिंदुस्तान में सबसे सस्ता और किफ़ायती — हमसे किफ़ायती कोई नहीं!</title>
             <meta name=description content='Madhuri Chatbot आपकी पूरी website पढ़कर customer के हर सवाल का जवाब Hindi में देती है, 24 घंटे। 3 दिन free trial।'>
             <body style='font-family:sans-serif;max-width:560px;margin:0 auto;padding:0 16px 30px;background:#ECE5DD;color:#075E54'>
             <div style='background:#075E54;color:#fff;border-radius:0 0 20px 20px;padding:28px 20px;text-align:center;margin:0 -16px'>
             <div style='font-size:40px'>💬</div>
             <h1 style='margin:8px 0;color:#25D366'>Madhuri Chatbot</h1>
-            <p style='margin:0;font-size:16px'>आपकी website की AI दोस्त — customer के हर सवाल का जवाब, Hindi में, 24 घंटे।</p>
+            <p style='margin:0;font-size:16px'>पूरे हिंदुस्तान में सबसे सस्ता और किफ़ायती — हमसे किफ़ायती कोई नहीं! — customer के हर सवाल का जवाब, Hindi में, 24 घंटे।</p>
             <a href='/my' style='display:inline-block;margin-top:18px;background:#25D366;color:#075E54;padding:14px 28px;border-radius:999px;font-weight:800;text-decoration:none'>3 दिन FREE शुरू करें</a>
             <p style='font-size:13px;color:#ccc;margin-top:10px'>कोई card नहीं चाहिए · 2 मिनट में setup</p></div>
             <div style='background:#ECE5DD;border-radius:16px;padding:16px;margin:16px 0'>
@@ -103,7 +103,7 @@ step();
             <b>3.</b> हो गया! माधुरी आपकी website पर आ जाएगी</div>
             <h2>Price</h2>
             <div style='display:grid;grid-template-columns:1fr 1fr;gap:10px'>
-            <div style='background:#fff;border-radius:14px;padding:18px;text-align:center'><b>Monthly Basic</b><div style='font-size:28px;font-weight:800;margin:8px 0'>₹999</div><small>हर महीने<br>2500 सवाल</small></div>
+            <div style='background:#fff;border-radius:14px;padding:18px;text-align:center'><b>Monthly Basic</b><div style='font-size:28px;font-weight:800;margin:8px 0'>₹999</div><small>हर महीने<br>3000 सवाल</small></div>
             <div style='background:#075E54;color:#fff;border-radius:14px;padding:18px;text-align:center'><b style='color:#25D366'>Yearly ⭐</b><div style='font-size:28px;font-weight:800;margin:8px 0'>₹8,991</div><small>पूरे साल<br>3 महीने FREE</small></div></div>
             <a href='/my' style='display:block;text-align:center;margin-top:20px;background:#075E54;color:#25D366;padding:16px;border-radius:12px;font-weight:800;text-decoration:none'>अभी 3 दिन FREE शुरू करें</a>
             <p style='text-align:center;color:#888;font-size:13px;margin-top:16px'>Madhuri Chatbot · India के दुकानदारों के लिए बनाया गया</p>
@@ -263,7 +263,7 @@ function show(){document.getElementById('loginPage').style.display='none';
             </script>"""
             body=html.encode(); self.send_response(200); self.send_header("Content-Type","text/html"); self.send_header("Content-Length",str(len(body))); self.end_headers(); self.wfile.write(body); return
         if self.path == "/admin/sites":
-            out=[{"site_id":k,"name":v.get("name"),"whatsapp":v.get("whatsapp"),"active":v.get("active",True),"used":v.get("used",0),"limit":v.get("limit",2500),"password":v.get("password","—"),"joined":v.get("joined",""),"expiry":v.get("expiry","")} for k,v in SITES.items()]
+            out=[{"site_id":k,"name":v.get("name"),"whatsapp":v.get("whatsapp"),"active":v.get("active",True),"used":v.get("used",0),"limit":v.get("limit",3000),"password":v.get("password","—"),"joined":v.get("joined",""),"expiry":v.get("expiry","")} for k,v in SITES.items()]
             return self._json({"sites":out})
         if self.path == "/widget.js":
             try: body = open(os.path.join(os.path.dirname(__file__), "widget.js"), "rb").read()
@@ -291,7 +291,7 @@ function show(){document.getElementById('loginPage').style.display='none';
                         v["fails"]=v.get("fails",0)+1
                         if v["fails"]>=5: return self._json({"ok":False,"msg":"Bahut baar galat password. Thodi der baad try karein."})
                         return self._json({"ok":False,"msg":"Password galat hai."})
-                    return self._json({"ok":True,"site_id":k,"name":v.get("name"),"active":v.get("active",True),"used":v.get("used",0),"limit":v.get("limit",2500),"words":v.get("words",0),"expiry":v.get("expiry","")})
+                    return self._json({"ok":True,"site_id":k,"name":v.get("name"),"active":v.get("active",True),"used":v.get("used",0),"limit":v.get("limit",3000),"words":v.get("words",0),"expiry":v.get("expiry","")})
             return self._json({"ok":False,"msg":"Ye number nahi mila."})
         if self.path == "/reset-password":
             num=str(data.get("whatsapp",""))[-10:]; pw=str(data.get("password",""))
@@ -306,7 +306,7 @@ function show(){document.getElementById('loginPage').style.display='none';
                 import datetime as _d
                 exp=_d.date.fromisoformat(site.get("expiry",_d.date.today().isoformat()))
                 site["expiry"]=(max(exp,_d.date.today())+_d.timedelta(days=30)).isoformat()
-                site["limit"]=2500; site["trial"]=False; save_site(data.get("site_id"))
+                site["limit"]=3000; site["trial"]=False; save_site(data.get("site_id"))
                 return self._json({"ok":True,"expiry":site["expiry"]})
             return self._json({"ok":False})
         if self.path == "/my-toggle":
