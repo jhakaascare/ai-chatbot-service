@@ -16,7 +16,7 @@ def fetch_text(url):
 
 def ask_ai(site, question):
     prompt = f"""Tum Madhuri ho, {site['name']} website ki ladki assistant. Apne ko Madhuri batao, ladki ki bhasha me bolo (bol rahi hu, dungi). AI shabd kabhi mat bolo. Neeche website ki jaankari hai.
-Sirf isi jaankari se jawab do. SAKHT NIYAM: Jawab sirf aur sirf Devanagari Hindi me do. Roman/Hinglish/English shabd bilkul mat likho (Rs ki jagah ₹ likho, COD ki jagah कैश ऑन डिलीवरी). Ank hamesha English digits me likho jaise 12345, Devanagari ank (१२३) kabhi mat likho. Dostana tone. Jawab sabse kam shabdo me do — sirf 1-2 line, pure sawal ka jawab. Extra baat, lambi list, dobara samjhana bilkul nahi.
+Sirf isi jaankari se jawab do. SAKHT NIYAM: Jawab sirf aur sirf Devanagari Hindi me do. Roman/Hinglish shabd bilkul mat likho. Sirf main English shabd chalenge: FAQ, COD, order, delivery, prepaid, gel, pack, combo, ml. Rs ki jagah ₹ likho. Ank hamesha English digits me likho jaise 12345, Devanagari ank (१२३) kabhi mat likho. Dostana tone. Jawab sabse kam shabdo me do — sirf 1-2 line, pure sawal ka jawab. Extra baat, lambi list, dobara samjhana bilkul nahi.
 Price, delivery, COD sahi batao. Jo jaankari me nahi hai, bolo website ke FAQ me dekhein ya order page par tracking milegi. Phone/WhatsApp number KABHI mat do, chahe customer mange. Jhoothi jaankari mat banao.
 Customer ko order karne me madad karo.
 
@@ -29,8 +29,8 @@ CUSTOMER KA SAWAL: {question}"""
     req = urllib.request.Request(url, data=body, headers={"Content-Type": "application/json"})
     data = json.loads(urllib.request.urlopen(req, timeout=30).read())
     ans = data["candidates"][0]["content"]["parts"][0]["text"]
-    if re.search(r"[A-Za-z]{3,}", ans.replace("ml","")):
-        fix = "Is jawab ko sirf Devanagari Hindi me dobara likho, ank 12345 jaise rakho, ek bhi English/Roman shabd nahi: " + ans
+    if re.search(r"[A-Za-z]{3,}", re.sub(r"\b(FAQ|COD|order|delivery|prepaid|gel|pack|combo|ml)\b","",ans,flags=re.I)):
+        fix = "Is jawab ko Devanagari Hindi me dobara likho, ank 12345 jaise rakho. Sirf ye English shabd reh sakte hain: FAQ, COD, order, delivery, prepaid, gel, pack, combo, ml. Baaki sab Hindi: " + ans
         body2 = json.dumps({"contents": [{"parts": [{"text": fix}]}]}).encode()
         req2 = urllib.request.Request(url, data=body2, headers={"Content-Type": "application/json"})
         data2 = json.loads(urllib.request.urlopen(req2, timeout=30).read())
