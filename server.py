@@ -65,13 +65,13 @@ class H(BaseHTTPRequestHandler):
             <p style='font-size:13px;color:#ccc;margin-top:10px'>कोई card नहीं चाहिए · 2 मिनट में setup</p></div>
             <div style='background:#ECE5DD;border-radius:16px;padding:16px;margin:16px 0'>
 <div style='text-align:center;font-weight:800;margin-bottom:12px'>देखिए माधुरी कैसे बात करती है 👇</div>
-<div id='demoChat'></div>
+<div id='demoChat' style='height:260px;overflow:hidden'></div>
 <script>
 var msgs=[['c','भैया gel कितने का है?'],['m','नमस्ते! मैं माधुरी बोल रही हूँ। gel prepaid ₹299 में घर पहुँचेगा, delivery free है।'],['c','COD है क्या?'],['m','हाँ, ₹29 अभी और ₹320 delivery पर। order करूँ?']];
 var i=0;function step(){if(i>=msgs.length){setTimeout(function(){document.getElementById('demoChat').innerHTML='';i=0;step();},4000);return;}
 var d=document.createElement('div');var c=msgs[i][0]=='c';
 d.style.cssText='max-width:80%;padding:10px 14px;border-radius:12px;margin:8px 0;font-size:14px;'+(c?'background:#fff;margin-right:auto':'background:#DCF8C6;margin-left:auto');
-d.textContent=msgs[i][1];document.getElementById('demoChat').appendChild(d);i++;setTimeout(step,1400);}
+d.textContent='typing...';document.getElementById('demoChat').appendChild(d);var t=msgs[i][1];setTimeout(function(){d.textContent=t;},700);i++;setTimeout(step,1600);}
 step();
 </script></div><h2>माधुरी क्या करती है?</h2>
             <div style='background:#fff;border-radius:14px;padding:16px;margin:10px 0'>📖 <b>पूरी website पढ़ती है</b><br>Product, price, FAQ, delivery — सब याद करके जवाब देती है।</div>
@@ -200,7 +200,7 @@ function showPlat(p){
 function show(){document.getElementById('loginPage').style.display='none';
             let h=document.getElementById('homePage');h.style.display='block';
             let left=me.limit-me.used;let pct=Math.min(100,Math.round(me.used/me.limit*100));
-            h.innerHTML='<h2>💬 '+me.name+'</h2>'+platformHTML()
+            h.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center"><h2>💬 '+me.name+'</h2><button onclick="document.getElementById(\'svcBox\').style.display=document.getElementById(\'svcBox\').style.display==\'none\'?\'block\':\'none\'" style="background:#075E54;color:#fff;border:0;padding:10px 14px;border-radius:999px;font-weight:700">⚙️ Service बदलें</button></div><div id="svcBox" style="display:none">'+platformHTML()+'</div>'
             +'<div style="background:#fff;border-radius:12px;padding:14px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 8px rgba(0,0,0,.06)"><b>माधुरी '+(me.active?'🟢 चालू है':'🔴 बंद है')+'</b>'
             +'<button onclick=toggle() style="padding:10px 18px;border:0;border-radius:999px;font-weight:700;background:'+(me.active?'#d33':'#1a9e4b')+';color:#fff">'+(me.active?'बंद करें':'चालू करें')+'</button></div>'
             +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0">'
@@ -215,8 +215,7 @@ function show(){document.getElementById('loginPage').style.display='none';
             +'<button onclick=pay(999) style="width:100%;padding:14px;border:0;border-radius:10px;background:#25D366;color:#075E54;font-weight:800;margin:5px 0">Monthly Basic — ₹999/महीना</button>'
             +'<button onclick=pay(8991) style="width:100%;padding:14px;border:0;border-radius:10px;background:#fff;color:#075E54;font-weight:800;margin:5px 0">Yearly — ₹8,991/साल (3 महीने free)</button>'
             +'<div id=paybox></div></div>';})()
-            +'<div style="background:#fff;border-radius:12px;padding:14px;margin:12px 0"><b>अपनी website में माधुरी लगाएँ</b><br><small>Shopify: Customize → Add section → Custom Liquid में ये code डालकर Save करें</small><pre style="white-space:pre-wrap;background:#f4f4f4;padding:10px;border-radius:8px;font-size:12px">&lt;script&gt;window.AI_CHAT={siteId:"'+myId+'",name:"'+me.name+'"};&lt;/script&gt; &lt;script src="'+location.origin+'/widget.js"&gt;&lt;/script&gt;</pre></div>'
-            +'<h3>माधुरी को सिखाएँ</h3><textarea id=t placeholder="जो सिखाना है यहाँ लिखें, जैसे: delivery 3-5 दिन में होती है" style="width:100%;padding:12px;height:90px;border:1px solid #ddd;border-radius:10px;box-sizing:border-box"></textarea>'
+                        +'<h3>माधुरी को सिखाएँ</h3><textarea id=t placeholder="जो सिखाना है यहाँ लिखें, जैसे: delivery 3-5 दिन में होती है" style="width:100%;padding:12px;height:90px;border:1px solid #ddd;border-radius:10px;box-sizing:border-box"></textarea>'
             +'<button onclick=train() style="width:100%;padding:13px;background:#075E54;color:#25D366;border:0;border-radius:10px;font-weight:700;margin-top:8px">सिखाएँ</button><p id=msg></p>'
             +'<h3>सिखाया हुआ (History)</h3><div id=hist>Loading...</div>';loadHist();}
             async function pay(amt){document.getElementById('paybox').innerHTML='<br>रुकिए...';
