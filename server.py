@@ -172,10 +172,10 @@ class H(BaseHTTPRequestHandler):
             function platformHTML(){
  return '<div style="background:#fff;border-radius:12px;padding:14px;margin:12px 0"><b>मेरी services</b><br><small>एक या ज़्यादा चुन सकते हैं — ऊपर से बदलें</small>'
  +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">'
- +'<button onclick="showPlat(\'shopify\')" style="padding:14px;border-radius:10px;border:1px solid #ddd;background:#f4fbf4;font-weight:700">🟢 Shopify</button>'
- +'<button onclick="showPlat(\'wordpress\')" style="padding:14px;border-radius:10px;border:1px solid #ddd;background:#f0f6fb;font-weight:700">🔵 WordPress</button>'
- +'<button onclick="showPlat(\'woocommerce\')" style="padding:14px;border-radius:10px;border:1px solid #ddd;background:#f7f0fb;font-weight:700">🟣 WooCommerce</button>'
- +'<button onclick="showPlat(\'whatsapp\')" style="padding:14px;border-radius:10px;border:1px solid #ddd;background:#e9fbe9;font-weight:700">💬 WhatsApp</button></div>'
+ +'<button onclick="showPlat(\\'shopify\\')" style="padding:14px;border-radius:10px;border:1px solid #ddd;background:#f4fbf4;font-weight:700">🟢 Shopify</button>'
+ +'<button onclick="showPlat(\\'wordpress\\')" style="padding:14px;border-radius:10px;border:1px solid #ddd;background:#f0f6fb;font-weight:700">🔵 WordPress</button>'
+ +'<button onclick="showPlat(\\'woocommerce\\')" style="padding:14px;border-radius:10px;border:1px solid #ddd;background:#f7f0fb;font-weight:700">🟣 WooCommerce</button>'
+ +'<button onclick="showPlat(\\'whatsapp\\')" style="padding:14px;border-radius:10px;border:1px solid #ddd;background:#e9fbe9;font-weight:700">💬 WhatsApp</button></div>'
  +'<div id="platBox" style="margin-top:12px"></div></div>';
 }
 function showPlat(p){
