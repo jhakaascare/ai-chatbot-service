@@ -98,16 +98,41 @@ class H(BaseHTTPRequestHandler):
             <meta charset='utf-8'><title>माधुरी — मेरा Panel</title>
             <body style='font-family:sans-serif;max-width:520px;margin:0 auto;padding:16px;background:#f7f5ef;color:#1a1a2e'>
             <div id=loginPage>
-            <h2>💬 माधुरी — मेरा Panel</h2>
+            <h2>💬 माधुरी Chatbot</h2>
+            <p>आपकी website पर 24 घंटे customer के सवालों के जवाब — <b>3 दिन बिल्कुल free</b>, 2500 सवाल तक।</p>
+            <div style='display:flex;gap:8px;margin:12px 0'>
+            <button id=tabS onclick=tab(1) style='flex:1;padding:12px;border:0;border-radius:10px;background:#1a1a2e;color:#f5c518;font-weight:700'>नया account बनाएँ</button>
+            <button id=tabL onclick=tab(0) style='flex:1;padding:12px;border:0;border-radius:10px;background:#eee;color:#1a1a2e;font-weight:700'>Login करें</button></div>
+            <div id=signupBox>
+            <input id=sn placeholder='आपका पूरा नाम' style='width:100%;padding:13px;margin:6px 0;border:1px solid #ddd;border-radius:10px;box-sizing:border-box'>
+            <input id=sw placeholder='WhatsApp number' style='width:100%;padding:13px;margin:6px 0;border:1px solid #ddd;border-radius:10px;box-sizing:border-box'>
+            <input id=ss placeholder='Website / Store का नाम' style='width:100%;padding:13px;margin:6px 0;border:1px solid #ddd;border-radius:10px;box-sizing:border-box'>
+            <input id=su placeholder='Website link https://...' style='width:100%;padding:13px;margin:6px 0;border:1px solid #ddd;border-radius:10px;box-sizing:border-box'>
+            <input id=sp type=password inputmode=numeric maxlength=6 placeholder='6 अंक का password बनाएँ' style='width:100%;padding:13px;margin:6px 0;border:1px solid #ddd;border-radius:10px;box-sizing:border-box'>
+            <button onclick=signup() style='width:100%;padding:14px;background:#1a1a2e;color:#f5c518;border:0;border-radius:10px;font-weight:700'>3 दिन free शुरू करें</button>
+            <p id=serr style='color:#d33'></p></div>
+            <div id=loginBox style='display:none'>
             <p>अपना WhatsApp number और password डालें।</p>
             <input id=w placeholder='WhatsApp number' style='width:100%;padding:13px;margin:6px 0;border:1px solid #ddd;border-radius:10px;box-sizing:border-box'>
             <input id=p type=password inputmode=numeric maxlength=6 placeholder='6 अंक का password (पहली बार नया बनाएँ)' style='width:100%;padding:13px;margin:6px 0;border:1px solid #ddd;border-radius:10px;box-sizing:border-box'>
             <button onclick=login() style='width:100%;padding:14px;background:#1a1a2e;color:#f5c518;border:0;border-radius:10px;font-weight:700'>Panel खोलें</button>
             <p id=err style='color:#d33'></p>
-            </div>
+            </div></div>
             <div id=homePage style='display:none'></div>
             <script>
             let myId='',me=null;
+            function tab(s){document.getElementById('signupBox').style.display=s?'block':'none';
+            document.getElementById('loginBox').style.display=s?'none':'block';
+            document.getElementById('tabS').style.background=s?'#1a1a2e':'#eee';document.getElementById('tabS').style.color=s?'#f5c518':'#1a1a2e';
+            document.getElementById('tabL').style.background=s?'#eee':'#1a1a2e';document.getElementById('tabL').style.color=s?'#1a1a2e':'#f5c518';}
+            async function signup(){document.getElementById('serr').textContent='रुकिए... आपकी website पढ़ रही हूँ, 30-60 second लग सकते हैं';
+            let r=await fetch('/signup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+            name:document.getElementById('sn').value,whatsapp:document.getElementById('sw').value,
+            store:document.getElementById('ss').value,url:document.getElementById('su').value,
+            password:document.getElementById('sp').value})});
+            let d=await r.json();
+            if(!d.ok){document.getElementById('serr').textContent=d.msg||'गलती हो गई।';return;}
+            myId=d.site_id;me=d;show();}
             function card(t,n,c){return '<div style="background:#fff;border-radius:12px;padding:14px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.06)"><div style="font-size:24px;font-weight:800;color:'+c+'">'+n+'</div><div style="font-size:12px;color:#666">'+t+'</div></div>';}
             async function login(){let w=document.getElementById('w').value.trim();
             let r=await fetch('/my-login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({whatsapp:w,password:document.getElementById('p').value})});
@@ -132,6 +157,7 @@ class H(BaseHTTPRequestHandler):
             +'<button onclick=pay(999) style="width:100%;padding:14px;border:0;border-radius:10px;background:#f5c518;color:#1a1a2e;font-weight:800;margin:5px 0">Monthly Basic — ₹999/महीना</button>'
             +'<button onclick=pay(8991) style="width:100%;padding:14px;border:0;border-radius:10px;background:#fff;color:#1a1a2e;font-weight:800;margin:5px 0">Yearly — ₹8,991/साल (3 महीने free)</button>'
             +'<div id=paybox></div></div>';})()
+            +'<div style="background:#fff;border-radius:12px;padding:14px;margin:12px 0"><b>अपनी website में माधुरी लगाएँ</b><br><small>Shopify: Customize → Add section → Custom Liquid में ये code डालकर Save करें</small><pre style="white-space:pre-wrap;background:#f4f4f4;padding:10px;border-radius:8px;font-size:12px">&lt;script&gt;window.AI_CHAT={siteId:"'+myId+'",name:"'+me.name+'"};&lt;/script&gt;\n&lt;script src="'+location.origin+'/widget.js"&gt;&lt;/script&gt;</pre></div>'
             +'<h3>माधुरी को सिखाएँ</h3><textarea id=t placeholder="जो सिखाना है यहाँ लिखें, जैसे: delivery 3-5 दिन में होती है" style="width:100%;padding:12px;height:90px;border:1px solid #ddd;border-radius:10px;box-sizing:border-box"></textarea>'
             +'<button onclick=train() style="width:100%;padding:13px;background:#1a1a2e;color:#f5c518;border:0;border-radius:10px;font-weight:700;margin-top:8px">सिखाएँ</button><p id=msg></p>'
             +'<h3>सिखाया हुआ (History)</h3><div id=hist>Loading...</div>';loadHist();}
@@ -186,6 +212,18 @@ class H(BaseHTTPRequestHandler):
             if not site: return self._json({"ok":False})
             site["active"] = bool(data.get("active"))
             return self._json({"ok":True,"active":site["active"]})
+        if self.path == "/signup":
+            name=str(data.get("name","")).strip(); store=str(data.get("store","")).strip()
+            wa=str(data.get("whatsapp","")).strip(); url=str(data.get("url","")).strip(); pw=str(data.get("password",""))
+            if not name or not store or not wa or not url or len(pw)!=6 or not pw.isdigit():
+                return self._json({"ok":False,"msg":"सभी जानकारी भरें, password 6 अंक का रखें।"})
+            sid = re.sub(r"[^a-z0-9]+","-",store.lower()).strip("-") or "store"
+            SITES[sid] = {"name": store, "owner": name, "whatsapp": wa, "password": pw,
+                          "joined": datetime.date.today().isoformat(),
+                          "expiry": (datetime.date.today()+datetime.timedelta(days=3)).isoformat(), "trial": True,
+                          "knowledge": fetch_text(url)}
+            return self._json({"ok":True,"site_id":sid,"name":store,"active":True,"used":0,"limit":2500,"words":0,
+                              "expiry":SITES[sid]["expiry"]})
         if self.path == "/pay-link":
             site = SITES.get(data.get("site_id"))
             amt = int(data.get("amount", 999))
