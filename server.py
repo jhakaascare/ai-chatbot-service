@@ -281,11 +281,15 @@ function show(){document.getElementById('loginPage').style.display='none';
             pw = str(data.get("password",""))
             if len(pw) != 6 or not pw.isdigit():
                 return self._json({"ok":False,"msg":"6 ank ka password dalen."})
+            if pw in str(data.get("whatsapp","")):
+                return self._json({"ok":False,"msg":"Password number se milta hai, dusra rakhein."})
             for k,v in SITES.items():
                 if str(v.get("whatsapp",""))[-10:] == str(data.get("whatsapp",""))[-10:] and data.get("whatsapp"):
                     if not v.get("password"):
                         v["password"] = pw
                     elif v["password"] != pw:
+                        v["fails"]=v.get("fails",0)+1
+                        if v["fails"]>=5: return self._json({"ok":False,"msg":"Bahut baar galat password. Thodi der baad try karein."})
                         return self._json({"ok":False,"msg":"Password galat hai."})
                     return self._json({"ok":True,"site_id":k,"name":v.get("name"),"active":v.get("active",True),"used":v.get("used",0),"limit":v.get("limit",2500),"words":v.get("words",0),"expiry":v.get("expiry","")})
             return self._json({"ok":False,"msg":"Ye number nahi mila."})
