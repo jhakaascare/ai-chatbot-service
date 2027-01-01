@@ -155,14 +155,14 @@ class H(BaseHTTPRequestHandler):
             document.getElementById('loginBox').style.display=s?'none':'block';
             document.getElementById('tabS').style.background=s?'#1a1a2e':'#eee';document.getElementById('tabS').style.color=s?'#f5c518':'#1a1a2e';
             document.getElementById('tabL').style.background=s?'#eee':'#1a1a2e';document.getElementById('tabL').style.color=s?'#1a1a2e':'#f5c518';}
-            async function signup(){document.getElementById('serr').textContent='रुकिए... आपकी website पढ़ रही हूँ, 30-60 second लग सकते हैं';
+            async function signup(){document.getElementById('serr').textContent='रुकिए... आपकी website पढ़ रही हूँ';try{
             let r=await fetch('/signup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
             name:document.getElementById('sn').value,whatsapp:document.getElementById('sw').value,
             store:document.getElementById('ss').value,url:document.getElementById('su').value,
             password:document.getElementById('sp').value})});
             let d=await r.json();
             if(!d.ok){document.getElementById('serr').textContent=d.msg||'गलती हो गई।';return;}
-            myId=d.site_id;me=d;show();}
+            myId=d.site_id;me=d;show();}catch(e){document.getElementById('serr').textContent='फिर से कोशिश करें — '+e;}}
             function card(t,n,c){return '<div style="background:#fff;border-radius:12px;padding:14px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.06)"><div style="font-size:24px;font-weight:800;color:'+c+'">'+n+'</div><div style="font-size:12px;color:#666">'+t+'</div></div>';}
             async function login(){let w=document.getElementById('w').value.trim();
             let r=await fetch('/my-login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({whatsapp:w,password:document.getElementById('p').value})});
