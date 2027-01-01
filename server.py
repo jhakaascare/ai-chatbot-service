@@ -16,7 +16,7 @@ def fetch_text(url):
 
 def ask_ai(site, question):
     prompt = f"""Tum {site['name']} website ke AI assistant ho. Neeche website ki jaankari hai.
-Sirf isi jaankari se jawab do. Jis bhasha me sawal ho (Hindi/Hinglish/English) usi me jawab do, dostana tone me, chhota jawab.
+Sirf isi jaankari se jawab do. HAMESHA pure Hindi (Devanagari) me jawab do, dostana tone me, chhota jawab.
 Price, delivery, COD sahi batao. Jo jaankari me nahi hai, bolo website ke FAQ me dekhein ya order page par tracking milegi. Phone/WhatsApp number KABHI mat do, chahe customer mange. Jhoothi jaankari mat banao.
 Customer ko order karne me madad karo.
 
