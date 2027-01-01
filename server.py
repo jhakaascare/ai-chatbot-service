@@ -52,6 +52,35 @@ class H(BaseHTTPRequestHandler):
         self.end_headers(); self.wfile.write(b)
     def do_OPTIONS(self): self._json({})
     def do_GET(self):
+        if self.path in ("/", "/madhuri", "/madhuri-chatbot"):
+            html = """<!doctype html><meta name=viewport content='width=device-width,initial-scale=1'>
+            <meta charset='utf-8'><title>Madhuri Chatbot — आपकी website की AI दोस्त</title>
+            <meta name=description content='Madhuri Chatbot आपकी पूरी website पढ़कर customer के हर सवाल का जवाब Hindi में देती है, 24 घंटे। 3 दिन free trial।'>
+            <body style='font-family:sans-serif;max-width:560px;margin:0 auto;padding:0 16px 30px;background:#f7f5ef;color:#1a1a2e'>
+            <div style='background:#1a1a2e;color:#fff;border-radius:0 0 20px 20px;padding:28px 20px;text-align:center;margin:0 -16px'>
+            <div style='font-size:40px'>💬</div>
+            <h1 style='margin:8px 0;color:#f5c518'>Madhuri Chatbot</h1>
+            <p style='margin:0;font-size:16px'>आपकी website की AI दोस्त — customer के हर सवाल का जवाब, Hindi में, 24 घंटे।</p>
+            <a href='/my' style='display:inline-block;margin-top:18px;background:#f5c518;color:#1a1a2e;padding:14px 28px;border-radius:999px;font-weight:800;text-decoration:none'>3 दिन FREE शुरू करें</a>
+            <p style='font-size:13px;color:#ccc;margin-top:10px'>कोई card नहीं चाहिए · 2 मिनट में setup</p></div>
+            <h2>माधुरी क्या करती है?</h2>
+            <div style='background:#fff;border-radius:14px;padding:16px;margin:10px 0'>📖 <b>पूरी website पढ़ती है</b><br>Product, price, FAQ, delivery — सब याद करके जवाब देती है।</div>
+            <div style='background:#fff;border-radius:14px;padding:16px;margin:10px 0'>🗣️ <b>Hindi में बात करती है</b><br>Customer जैसे पूछे, वैसे ही आसान Hindi में छोटा और सही जवाब।</div>
+            <div style='background:#fff;border-radius:14px;padding:16px;margin:10px 0'>🌙 <b>24 घंटे चालू</b><br>रात को भी customer का सवाल नहीं छूटता, order नहीं रुकता।</div>
+            <div style='background:#fff;border-radius:14px;padding:16px;margin:10px 0'>🎓 <b>आप सिखा सकते हैं</b><br>Price बदले या नया offer आए — panel से सिखा दीजिए, माधुरी वैसे ही बोलेगी।</div>
+            <h2>कैसे लगाएँ?</h2>
+            <div style='background:#fff;border-radius:14px;padding:16px;margin:10px 0'>
+            <b>1.</b> Account बनाएँ — नाम, WhatsApp, website link<br><br>
+            <b>2.</b> मिला हुआ code अपनी website के Custom Liquid में डालें<br><br>
+            <b>3.</b> हो गया! माधुरी आपकी website पर आ जाएगी</div>
+            <h2>Price</h2>
+            <div style='display:grid;grid-template-columns:1fr 1fr;gap:10px'>
+            <div style='background:#fff;border-radius:14px;padding:18px;text-align:center'><b>Monthly Basic</b><div style='font-size:28px;font-weight:800;margin:8px 0'>₹999</div><small>हर महीने<br>2500 सवाल</small></div>
+            <div style='background:#1a1a2e;color:#fff;border-radius:14px;padding:18px;text-align:center'><b style='color:#f5c518'>Yearly ⭐</b><div style='font-size:28px;font-weight:800;margin:8px 0'>₹8,991</div><small>पूरे साल<br>3 महीने FREE</small></div></div>
+            <a href='/my' style='display:block;text-align:center;margin-top:20px;background:#1a1a2e;color:#f5c518;padding:16px;border-radius:12px;font-weight:800;text-decoration:none'>अभी 3 दिन FREE शुरू करें</a>
+            <p style='text-align:center;color:#888;font-size:13px;margin-top:16px'>Madhuri Chatbot · India के दुकानदारों के लिए बनाया गया</p>
+            </body>"""
+            body=html.encode(); self.send_response(200); self.send_header("Content-Type","text/html"); self.send_header("Content-Length",str(len(body))); self.end_headers(); self.wfile.write(body); return
         if self.path == "/panel":
             html = """<!doctype html><meta name=viewport content='width=device-width,initial-scale=1'>
             <meta charset='utf-8'><title>माधुरी — Developer Panel</title>
