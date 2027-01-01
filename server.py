@@ -52,6 +52,13 @@ class H(BaseHTTPRequestHandler):
         self.send_response(200); self.end_headers()
     def do_POST(self):
         data = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
+        if self.path == "/admin/toggle":  # {site_id, active, token}
+            if data.get("token") != os.environ.get("ADMIN_TOKEN", "") or not os.environ.get("ADMIN_TOKEN"):
+                return self._json({"error": "unauthorized"}, 401)
+            site = SITES.get(data.get("site_id"))
+            if not site: return self._json({"error": "site not registered"}, 404)
+            site["active"] = bool(data.get("active"))
+            return self._json({"ok": True, "site_id": data["site_id"], "active": site["active"]})
         if self.path == "/register":  # {site_id,name,whatsapp,url}
             SITES[data["site_id"]] = {"name": data["name"], "whatsapp": data["whatsapp"],
                                       "knowledge": fetch_text(data["url"])}
@@ -59,6 +66,8 @@ class H(BaseHTTPRequestHandler):
         if self.path == "/chat":  # {site_id,question}
             site = SITES.get(data.get("site_id"))
             if not site: return self._json({"error": "site not registered"}, 404)
+            if not site.get("active", True):
+                return self._json({"answer": "Namaste! Abhi chat band hai. Kripya WhatsApp " + site.get("whatsapp","") + " par message kijiye, wahi se jawab milega."})
             try:
                 return self._json({"answer": ask_ai(site, data["question"])})
             except Exception as e:
