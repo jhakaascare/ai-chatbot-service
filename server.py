@@ -300,6 +300,15 @@ function show(){document.getElementById('loginPage').style.display='none';
                 if str(site.get("whatsapp",""))[-10:]==num:
                     site["password"]=pw; save_site(sid); return self._json({"ok":True})
             return self._json({"error":"Ye number nahi mila."})
+        if self.path == "/admin-extend":
+            site=SITES.get(data.get("site_id"))
+            if site:
+                import datetime as _d
+                exp=_d.date.fromisoformat(site.get("expiry",_d.date.today().isoformat()))
+                site["expiry"]=(max(exp,_d.date.today())+_d.timedelta(days=30)).isoformat()
+                site["limit"]=2500; site["trial"]=False; save_site(data.get("site_id"))
+                return self._json({"ok":True,"expiry":site["expiry"]})
+            return self._json({"ok":False})
         if self.path == "/my-toggle":
             site = SITES.get(data.get("site_id"))
             if not site: return self._json({"ok":False})
