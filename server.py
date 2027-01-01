@@ -164,7 +164,7 @@ step();
             <body style='font-family:sans-serif;max-width:520px;margin:0 auto;padding:16px;background:#ECE5DD;color:#075E54'>
             <div id=loginPage>
             <h2>💬 माधुरी Chatbot</h2>
-            <p>आपकी website पर 24 घंटे customer के सवालों के जवाब — <b>3 दिन बिल्कुल free</b>, 2500 सवाल तक।</p>
+            <p>आपकी website पर 24 घंटे customer के सवालों के जवाब — <b>3 दिन बिल्कुल free</b>, 200 सवाल तक।</p>
             <div style='display:flex;gap:8px;margin:12px 0'>
             <button id=tabS onclick=tab(1) style='flex:1;padding:12px;border:0;border-radius:10px;background:#075E54;color:#25D366;font-weight:700'>नया account बनाएँ</button>
             <button id=tabL onclick=tab(0) style='flex:1;padding:12px;border:0;border-radius:10px;background:#eee;color:#075E54;font-weight:700'>Login करें</button></div>
@@ -230,7 +230,7 @@ function show(){document.getElementById('loginPage').style.display='none';
             +'<button onclick=toggle() style="padding:10px 18px;border:0;border-radius:999px;font-weight:700;background:'+(me.active?'#d33':'#1a9e4b')+';color:#fff">'+(me.active?'बंद करें':'चालू करें')+'</button></div>'
             +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0">'
             +card('सवाल हो गए',me.used,'#075E54')+card('सवाल बाकी',left,'#1a9e4b')
-            +card('कुल शब्द (words)',me.words||0,'#075E54')+card('Plan खत्म',me.expiry||'—','#e08a00')+'</div>'
+            +card('Plan खत्म',me.expiry||'—','#e08a00')+'</div>'
             +'<div style="background:#fff;border-radius:12px;padding:14px"><b>सवाल इस्तेमाल: '+pct+'%</b><div style="background:#eee;border-radius:999px;height:12px;margin-top:8px"><div style="background:#25D366;height:12px;border-radius:999px;width:'+pct+'%"></div></div></div>'
             +(function(){let d=me.expiry?Math.ceil((new Date(me.expiry)-new Date())/86400000):99;
             if(d>3)return '';
@@ -309,9 +309,10 @@ function show(){document.getElementById('loginPage').style.display='none';
             sid = re.sub(r"[^a-z0-9]+","-",store.lower()).strip("-") or "store"
             SITES[sid] = {"name": store, "owner": name, "whatsapp": wa, "password": pw,
                           "joined": datetime.date.today().isoformat(),
-                          "expiry": (datetime.date.today()+datetime.timedelta(days=3)).isoformat(), "trial": True,
+                          "expiry": (datetime.date.today()+datetime.timedelta(days=3)).isoformat(), "trial": True, "limit": 200,
                           "knowledge": fetch_text(url)}
-            return self._json({"ok":True,"site_id":sid,"name":store,"active":True,"used":0,"limit":2500,"words":0,
+            save_site(sid)
+            return self._json({"ok":True,"site_id":sid,"name":store,"active":True,"used":0,"limit":200,"words":0,
                               "expiry":SITES[sid]["expiry"]})
         if self.path == "/pay-link":
             site = SITES.get(data.get("site_id"))
@@ -362,7 +363,7 @@ function show(){document.getElementById('loginPage').style.display='none';
         if self.path == "/register":  # {site_id,name,whatsapp,url}
             SITES[data["site_id"]] = {"name": data["name"], "whatsapp": data["whatsapp"],
                                       "joined": datetime.date.today().isoformat(),
-                                      "expiry": (datetime.date.today()+datetime.timedelta(days=3)).isoformat(), "trial": True,
+                                      "expiry": (datetime.date.today()+datetime.timedelta(days=3)).isoformat(), "trial": True, "limit": 200,
                                       "knowledge": fetch_text(data["url"])}
             return self._json({"ok": True, "chars": len(SITES[data["site_id"]]["knowledge"])})
         if self.path == "/chat":  # {site_id,question}
