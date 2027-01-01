@@ -1,0 +1,67 @@
+# AI Website Chatbot server - reads a website, answers with Gemini
+# Run: GEMINI_API_KEY=xxx python3 server.py  (port 8787)
+import os, json, re, urllib.request
+from http.server import BaseHTTPRequestHandler, HTTPServer
+
+KEY = os.environ.get("GEMINI_API_KEY", "")
+MODEL = "gemini-3.5-flash-lite"
+SITES = {}  # site_id -> {name, whatsapp, knowledge}
+
+def fetch_text(url):
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+    html = urllib.request.urlopen(req, timeout=20).read().decode("utf-8", "ignore")
+    html = re.sub(r"(?is)<(script|style).*?</\1>", " ", html)
+    text = re.sub(r"(?s)<[^>]+>", " ", html)
+    return re.sub(r"\s+", " ", text).strip()[:30000]
+
+def ask_ai(site, question):
+    prompt = f"""Tum {site['name']} website ke AI assistant ho. Neeche website ki jaankari hai.
+Sirf isi jaankari se jawab do. Jis bhasha me sawal ho (Hindi/Hinglish/English) usi me jawab do, dostana tone me, chhota jawab.
+Price, delivery, COD sahi batao. Jo jaankari me nahi hai, bolo owner se confirm karke batayenge aur WhatsApp {site['whatsapp']} do. Jhoothi jaankari mat banao.
+Customer ko order karne me madad karo.
+
+WEBSITE JAANKARI:
+{site['knowledge']}
+
+CUSTOMER KA SAWAL: {question}"""
+    body = json.dumps({"contents": [{"parts": [{"text": prompt}]}]}).encode()
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent?key={KEY}"
+    req = urllib.request.Request(url, data=body, headers={"Content-Type": "application/json"})
+    data = json.loads(urllib.request.urlopen(req, timeout=30).read())
+    return data["candidates"][0]["content"]["parts"][0]["text"]
+
+class H(BaseHTTPRequestHandler):
+    def _json(self, obj, code=200):
+        b = json.dumps(obj).encode()
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type")
+        self.end_headers(); self.wfile.write(b)
+    def do_OPTIONS(self): self._json({})
+    def do_POST(self):
+        data = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
+        if self.path == "/register":  # {site_id,name,whatsapp,url}
+            SITES[data["site_id"]] = {"name": data["name"], "whatsapp": data["whatsapp"],
+                                      "knowledge": fetch_text(data["url"])}
+            return self._json({"ok": True, "chars": len(SITES[data["site_id"]]["knowledge"])})
+        if self.path == "/chat":  # {site_id,question}
+            site = SITES.get(data.get("site_id"))
+            if not site: return self._json({"error": "site not registered"}, 404)
+            return self._json({"answer": ask_ai(site, data["question"])})
+        self._json({"error": "not found"}, 404)
+
+
+# Default site: Yaade Studio (demo client)
+SITES["yaade-studio"] = {
+    "name": "Yaade Studio", "whatsapp": "9111647675",
+    "knowledge": """Yaade Studio personalized photo frame bechta hai. Sizes: 8x10 Rs299, 10x14 Rs399, 12x18 Rs549.
+    Delivery poore India me FREE, 4-7 din. COD available: Rs99 advance UPI, baki delivery par.
+    Photo order ke baad WhatsApp 9111647675 par bhejni hai, preview confirm ke baad print hota hai.
+    Gift wrap Rs79, message card Rs29. Occasions: anniversary, birthday, new born baby, family collage, newspaper frame.
+    Personalized hai isliye return nahi, print/delivery me galti ho to theek karke denge."""
+}
+
+if __name__ == "__main__":
+    print("Chatbot server on :8787, key set:", bool(KEY))
+    HTTPServer(("0.0.0.0", int(os.environ.get("PORT", 8787))), H).serve_forever()
