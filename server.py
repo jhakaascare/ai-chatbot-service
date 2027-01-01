@@ -62,7 +62,7 @@ class H(BaseHTTPRequestHandler):
             <h1 style='margin:8px 0;color:#25D366'>Madhuri Chatbot</h1>
             <p style='margin:0;font-size:16px'>आपकी website की AI दोस्त — customer के हर सवाल का जवाब, Hindi में, 24 घंटे।</p>
             <a href='/my' style='display:inline-block;margin-top:18px;background:#25D366;color:#075E54;padding:14px 28px;border-radius:999px;font-weight:800;text-decoration:none'>3 दिन FREE शुरू करें</a>
-            <p style='font-size:13px;color:#ccc;margin-top:10px'>कोई card नहीं चाहिए · 2 मिनट में setup</p></div>
+            <p style='font-size:13px;color:#ccc;margin-top:10px'>कोई card नहीं चाहिए · 2 मिनट में setup</p><a href='/my' style='display:inline-block;margin-top:10px;color:#fff;border:1px solid #fff;padding:10px 24px;border-radius:999px;font-weight:700;text-decoration:none'>Login करें</a></div>
             <div style='background:#ECE5DD;border-radius:16px;padding:16px;margin:16px 0'>
 <div style='text-align:center;font-weight:800;margin-bottom:12px'>देखिए माधुरी कैसे बात करती है 👇</div>
 <div style='background:#075E54;color:#fff;border-radius:12px 12px 0 0;padding:10px 14px;font-weight:700'>💬 माधुरी <small style='font-weight:400'>online</small></div><div id='demoChat' style='height:260px;overflow:hidden;background:#ECE5DD;padding:10px;border-radius:0 0 12px 12px'></div><div style='display:flex;gap:8px;margin-top:8px'><div style='flex:1;background:#fff;border-radius:999px;padding:10px 14px;color:#888;font-size:14px'>Message लिखें...</div><div style='background:#25D366;color:#fff;border-radius:50%;width:42px;height:42px;display:flex;align-items:center;justify-content:center;font-size:18px'>➤</div></div>
