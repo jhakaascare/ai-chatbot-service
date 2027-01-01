@@ -169,7 +169,25 @@ class H(BaseHTTPRequestHandler):
             let d=await r.json();
             if(!d.ok){document.getElementById('err').textContent=d.msg||'ये number नहीं मिला।';return;}
             myId=d.site_id;me=d;show();}
-            function show(){document.getElementById('loginPage').style.display='none';
+            function platformHTML(){
+ return '<div style="background:#fff;border-radius:12px;padding:14px;margin:12px 0"><b>माधुरी कहाँ लगानी है?</b><br><small>अपना platform चुनें</small>'
+ +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">'
+ +'<button onclick="showPlat(\'shopify\')" style="padding:14px;border-radius:10px;border:1px solid #ddd;background:#f4fbf4;font-weight:700">🟢 Shopify</button>'
+ +'<button onclick="showPlat(\'wordpress\')" style="padding:14px;border-radius:10px;border:1px solid #ddd;background:#f0f6fb;font-weight:700">🔵 WordPress</button>'
+ +'<button onclick="showPlat(\'woocommerce\')" style="padding:14px;border-radius:10px;border:1px solid #ddd;background:#f7f0fb;font-weight:700">🟣 WooCommerce</button>'
+ +'<button onclick="showPlat(\'whatsapp\')" style="padding:14px;border-radius:10px;border:1px solid #ddd;background:#e9fbe9;font-weight:700">💬 WhatsApp</button></div>'
+ +'<div id="platBox" style="margin-top:12px"></div></div>';
+}
+function showPlat(p){
+ var code='&lt;script&gt;window.AI_CHAT={siteId:"'+myId+'",name:"'+me.name+'"};&lt;/script&gt; &lt;script src="'+location.origin+'/widget.js"&gt;&lt;/script&gt;';
+ var h='';
+ if(p=='shopify') h='<b>🟢 Shopify पर लगाएँ</b><br><br>1. Shopify admin → Online Store → Customize<br>2. Add section → Custom Liquid<br>3. नीचे वाला code डालकर Save करें<pre style="white-space:pre-wrap;background:#f4f4f4;padding:10px;border-radius:8px;font-size:12px">'+code+'</pre>';
+ if(p=='wordpress') h='<b>🔵 WordPress पर लगाएँ</b><br><br>1. WordPress admin → Appearance → Theme File Editor<br>2. footer.php खोलें<br>3. &lt;/body&gt; से पहले ये code डालकर Update करें<pre style="white-space:pre-wrap;background:#f4f4f4;padding:10px;border-radius:8px;font-size:12px">'+code+'</pre><small>या Insert Headers and Footers plugin में Footer में डालें।</small>';
+ if(p=='woocommerce') h='<b>🟣 WooCommerce पर लगाएँ</b><br><br>1. WordPress admin → Appearance → Theme File Editor<br>2. footer.php खोलें<br>3. &lt;/body&gt; से पहले ये code डालकर Save करें<pre style="white-space:pre-wrap;background:#f4f4f4;padding:10px;border-radius:8px;font-size:12px">'+code+'</pre><small>माधुरी आपकी दुकान के product और price पढ़कर जवाब देगी।</small>';
+ if(p=='whatsapp') h='<b>💬 WhatsApp पर लगाएँ</b><br><br>1. एक अलग SIM number तैयार रखें जो WhatsApp पर न हो<br>2. Meta Business account बनाएँ<br>3. हमसे संपर्क करें — हम आपका number माधुरी से जोड़ देंगे<br>4. फिर customer WhatsApp पर पूछेगा, माधुरी वहीं जवाब देगी<br><br><small>WhatsApp setup में 1-2 दिन लगते हैं।</small>';
+ document.getElementById('platBox').innerHTML=h;
+}
+function showHome(d){document.getElementById('loginPage').style.display='none';
             let h=document.getElementById('homePage');h.style.display='block';
             let left=me.limit-me.used;let pct=Math.min(100,Math.round(me.used/me.limit*100));
             h.innerHTML='<h2>💬 '+me.name+'</h2>'
@@ -179,6 +197,7 @@ class H(BaseHTTPRequestHandler):
             +card('सवाल हो गए',me.used,'#1a1a2e')+card('सवाल बाकी',left,'#1a9e4b')
             +card('कुल शब्द (words)',me.words||0,'#1a1a2e')+card('Plan खत्म',me.expiry||'—','#e08a00')+'</div>'
             +'<div style="background:#fff;border-radius:12px;padding:14px"><b>सवाल इस्तेमाल: '+pct+'%</b><div style="background:#eee;border-radius:999px;height:12px;margin-top:8px"><div style="background:#f5c518;height:12px;border-radius:999px;width:'+pct+'%"></div></div></div>'
+            +platformHTML()
             +(function(){let d=me.expiry?Math.ceil((new Date(me.expiry)-new Date())/86400000):99;
             if(d>3)return '';
             return '<div style="background:#1a1a2e;color:#fff;border-radius:12px;padding:16px;margin:12px 0;text-align:center"><b style="color:#f5c518;font-size:17px">'
