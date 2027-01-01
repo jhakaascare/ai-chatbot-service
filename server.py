@@ -124,9 +124,19 @@ class H(BaseHTTPRequestHandler):
             +card('सवाल हो गए',me.used,'#1a1a2e')+card('सवाल बाकी',left,'#1a9e4b')
             +card('कुल शब्द (words)',me.words||0,'#1a1a2e')+card('Plan खत्म',me.expiry||'—','#e08a00')+'</div>'
             +'<div style="background:#fff;border-radius:12px;padding:14px"><b>सवाल इस्तेमाल: '+pct+'%</b><div style="background:#eee;border-radius:999px;height:12px;margin-top:8px"><div style="background:#f5c518;height:12px;border-radius:999px;width:'+pct+'%"></div></div></div>'
+            +(function(){let d=me.expiry?Math.ceil((new Date(me.expiry)-new Date())/86400000):99;
+            if(d>3)return '';
+            return '<div style="background:#1a1a2e;color:#fff;border-radius:12px;padding:16px;margin:12px 0;text-align:center"><b style="color:#f5c518;font-size:17px">'
+            +(d<0?'आपका free plan खत्म हो गया':'आपका free plan '+d+' दिन में खत्म होगा')
+            +'</b><br>माधुरी को continue करने के लिए plan लें<br><br>'
+            +'<button onclick=pay(999) style="width:100%;padding:14px;border:0;border-radius:10px;background:#f5c518;color:#1a1a2e;font-weight:800;margin:5px 0">Monthly Basic — ₹999/महीना</button>'
+            +'<button onclick=pay(8991) style="width:100%;padding:14px;border:0;border-radius:10px;background:#fff;color:#1a1a2e;font-weight:800;margin:5px 0">Yearly — ₹8,991/साल (3 महीने free)</button>'
+            +'<div id=paybox></div></div>';})()
             +'<h3>माधुरी को सिखाएँ</h3><textarea id=t placeholder="जो सिखाना है यहाँ लिखें, जैसे: delivery 3-5 दिन में होती है" style="width:100%;padding:12px;height:90px;border:1px solid #ddd;border-radius:10px;box-sizing:border-box"></textarea>'
             +'<button onclick=train() style="width:100%;padding:13px;background:#1a1a2e;color:#f5c518;border:0;border-radius:10px;font-weight:700;margin-top:8px">सिखाएँ</button><p id=msg></p>'
             +'<h3>सिखाया हुआ (History)</h3><div id=hist>Loading...</div>';loadHist();}
+            function pay(amt){let upi='upi://pay?pa=9301500430@upi&pn=Madhuri%20Chatbot&am='+amt+'&cu=INR';
+            document.getElementById('paybox').innerHTML='<br><img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data='+encodeURIComponent(upi)+'" style="border-radius:10px;background:#fff;padding:8px"><br>QR scan करके ₹'+amt+' pay करें<br><a href="'+upi+'" style="color:#f5c518;font-weight:700">या यहाँ दबाकर UPI app से pay करें</a><br><small>Payment के बाद माधुरी चालू हो जाएगी</small>';}
             async function toggle(){let r=await fetch('/my-toggle',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({site_id:myId,active:!me.active})});
             let d=await r.json();if(d.ok){me.active=d.active;show();}}
             async function loadHist(){let r=await fetch('/history',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({site_id:myId})});
@@ -202,7 +212,7 @@ class H(BaseHTTPRequestHandler):
         if self.path == "/register":  # {site_id,name,whatsapp,url}
             SITES[data["site_id"]] = {"name": data["name"], "whatsapp": data["whatsapp"],
                                       "joined": datetime.date.today().isoformat(),
-                                      "expiry": (datetime.date.today()+datetime.timedelta(days=30)).isoformat(),
+                                      "expiry": (datetime.date.today()+datetime.timedelta(days=3)).isoformat(), "trial": True,
                                       "knowledge": fetch_text(data["url"])}
             return self._json({"ok": True, "chars": len(SITES[data["site_id"]]["knowledge"])})
         if self.path == "/chat":  # {site_id,question}
@@ -211,6 +221,8 @@ class H(BaseHTTPRequestHandler):
             site["used"] = site.get("used", 0) + 1
             if site["used"] > site.get("limit", 2500):
                 return self._json({"answer": "Namaste! Is mahine ke sawal pure ho gaye hain. Kripya WhatsApp " + site.get("whatsapp","") + " par message kijiye."})
+            if site.get("expiry") and datetime.date.today().isoformat() > site["expiry"]:
+                return self._json({"answer": "नमस्ते! अभी chat बंद है।"})
             if not site.get("active", True):
                 return self._json({"answer": "Namaste! Abhi chat band hai. Kripya WhatsApp " + site.get("whatsapp","") + " par message kijiye, wahi se jawab milega."})
             try:
