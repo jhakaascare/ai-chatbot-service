@@ -289,6 +289,13 @@ function show(){document.getElementById('loginPage').style.display='none';
                         return self._json({"ok":False,"msg":"Password galat hai."})
                     return self._json({"ok":True,"site_id":k,"name":v.get("name"),"active":v.get("active",True),"used":v.get("used",0),"limit":v.get("limit",2500),"words":v.get("words",0),"expiry":v.get("expiry","")})
             return self._json({"ok":False,"msg":"Ye number nahi mila."})
+        if self.path == "/reset-password":
+            num=str(data.get("whatsapp",""))[-10:]; pw=str(data.get("password",""))
+            if len(pw)!=6 or not pw.isdigit(): return self._json({"error":"6 ank ka naya password dalen."})
+            for sid,site in SITES.items():
+                if str(site.get("whatsapp",""))[-10:]==num:
+                    site["password"]=pw; save_site(sid); return self._json({"ok":True})
+            return self._json({"error":"Ye number nahi mila."})
         if self.path == "/my-toggle":
             site = SITES.get(data.get("site_id"))
             if not site: return self._json({"ok":False})
@@ -366,6 +373,8 @@ function show(){document.getElementById('loginPage').style.display='none';
             RATE[ip].append(now)
             site = SITES.get(data.get("site_id"))
             if not site: return self._json({"error": "site not registered"}, 404)
+            m=datetime.date.today().strftime("%Y-%m")
+            if site.get("month")!=m: site["month"]=m; site["used"]=0; site["words"]=0
             site["used"] = site.get("used", 0) + 1
             if site["used"] > site.get("limit", 2500):
                 return self._json({"answer": "Namaste! Is mahine ke sawal pure ho gaye hain. Kripya WhatsApp " + site.get("whatsapp","") + " par message kijiye."})
