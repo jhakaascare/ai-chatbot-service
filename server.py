@@ -346,7 +346,7 @@ function show(){document.getElementById('loginPage').style.display='none';
         if self.path == "/razorpay-webhook":
             try:
                 ent=data.get("payload",{}).get("payment_link",{}).get("entity",{})
-                sid=ent.get("reference_id",""); amt=int(ent.get("amount",0))//100
+                sid=(ent.get("notes") or {}).get("site_id","") or ent.get("reference_id","").rsplit("-",1)[0]; amt=int(ent.get("amount",0))//100
                 site=SITES.get(sid)
                 if site and data.get("event")=="payment_link.paid":
                     import datetime as _d
@@ -364,7 +364,7 @@ function show(){document.getElementById('loginPage').style.display='none';
                 return self._json({"ok":False,"msg":"gateway not set"})
             import base64
             body = json.dumps({"amount": amt*100, "currency":"INR",
-                "reference_id": str(data.get("site_id","")), "description": "Madhuri Chatbot " + ("Yearly" if amt>1000 else "Monthly Basic"),
+                "reference_id": str(data.get("site_id",""))+"-"+str(int(__import__("time").time())), "notes": {"site_id": str(data.get("site_id",""))}, "description": "Madhuri Chatbot " + ("Yearly" if amt>1000 else "Monthly Basic"),
                 "customer": {"name": site.get("name","") if site else "", "contact": site.get("whatsapp","") if site else ""},
                 "notify": {"sms": False, "email": False}}).encode()
             req = urllib.request.Request("https://api.razorpay.com/v1/payment_links", data=body,
