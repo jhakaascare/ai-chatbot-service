@@ -15,7 +15,10 @@ def sb(method,path,data=None):
       headers={"apikey":SB_KEY,"Content-Type":"application/json","Prefer":"resolution=merge-duplicates"})
     try: return json.loads(urllib.request.urlopen(req,timeout=15).read() or b"[]")
     except Exception as e:
-        print("SB ERR",method,path,e); return None
+        body=""
+        try: body=e.read().decode()[:300]
+        except Exception: pass
+        print("SB ERR",method,path,e,body); return {"error":str(e),"body":body}
 def save_site(sid):
     site=SITES.get(sid)
     if site: sb("POST","sites",[{"id":sid,"data":site}])
