@@ -109,12 +109,17 @@ step();
             <p style='text-align:center;color:#888;font-size:13px;margin-top:16px'>Madhuri Chatbot · India के दुकानदारों के लिए बनाया गया</p>
             </body>"""
             body=html.encode(); self.send_response(200); self.send_header("Content-Type","text/html"); self.send_header("Content-Length",str(len(body))); self.end_headers(); self.wfile.write(body); return
-        if self.path in ("/privacy","/terms","/refund","/contact"):
-            pages={"/privacy":"<h1>Privacy Policy</h1><p>Madhuri Chatbot client ki website ki jaankari aur customer ke sawal sirf jawab dene ke liye istemal karta hai. Data becha nahi jata.</p>",
-            "/terms":"<h1>Terms</h1><p>Service ₹999/month ya ₹8,991/year hai. 3 din free trial. Galat istemal par service band ho sakti hai.</p>",
-            "/refund":"<h1>Refund Policy</h1><p>Payment ke 7 din ke andar service kaam na kare to refund ke liye sampark karein.</p>",
-            "/contact":"<h1>Contact</h1><p>Madhuri Chatbot — sampark ke liye apne panel se message karein.</p>"}
-            html="<!doctype html><meta name=viewport content='width=device-width,initial-scale=1'><meta charset=utf-8><body style='font-family:sans-serif;max-width:560px;margin:0 auto;padding:20px;background:#ECE5DD'>"+pages[self.path]+"</body>"
+        if self.path in ("/privacy","/terms","/refund","/contact","/about","/pricing","/cancellation","/shipping"):
+            foot="<hr><p><a href=/about>About Us</a> | <a href=/pricing>Pricing</a> | <a href=/contact>Contact Us</a> | <a href=/terms>Terms & Conditions</a> | <a href=/privacy>Privacy Policy</a> | <a href=/refund>Refund Policy</a> | <a href=/cancellation>Cancellation Policy</a></p><p>Madhuri Chatbot by Gautam Bairagi, India. Email: jhakaas1500@gmail.com</p>"
+            pages={"/privacy":"<h1>Privacy Policy</h1><p>Madhuri Chatbot client ki website ki jaankari, naam, WhatsApp number aur customer ke sawal sirf service dene aur jawab dene ke liye istemal karta hai. Data becha nahi jata. Payment Razorpay ke dwara surakshit roop se liya jata hai, card details hamare paas store nahi hoti.</p>",
+            "/terms":"<h1>Terms & Conditions</h1><p>Madhuri Chatbot ek AI chatbot service hai jo client ki website padhkar customer ke sawalon ke jawab deti hai. Service Rs.999/month (3,000 sawal) ya Rs.8,991/year hai. 3 din / 200 sawal free trial hai. Trial ke baad payment na ho to service band ho jayegi. Galat istemal par service band ho sakti hai.</p>",
+            "/refund":"<h1>Refund Policy</h1><p>Payment ke 7 din ke andar agar service kaam na kare to jhakaas1500@gmail.com par sampark karein. Approved refund 5-7 working days me usi payment method me wapas bheja jayega.</p>",
+            "/cancellation":"<h1>Cancellation Policy</h1><p>Client kabhi bhi panel se service band kar sakta hai ya email karke subscription cancel kar sakta hai. Cancel karne par agle month se auto-debit band ho jayega.</p>",
+            "/shipping":"<h1>Delivery Policy</h1><p>Ye ek digital service hai. Payment ke turant baad service panel me activate ho jati hai, koi physical delivery nahi hoti.</p>",
+            "/about":"<h1>About Us</h1><p>Madhuri Chatbot Gautam Bairagi dwara chalayi jaane wali ek Hindi AI chatbot service hai. Ye client ki website padhkar unke customers ke sawalon ke jawab 24 ghante Hindi me deti hai. Shopify, WordPress, WooCommerce aur WhatsApp par lag sakti hai.</p>",
+            "/pricing":"<h1>Pricing</h1><p><b>Monthly Basic: Rs.999/month</b> — 3,000 sawal per month.</p><p><b>Yearly: Rs.8,991/year</b> — 3 mahine free, 3,000 sawal per month.</p><p>3 din / 200 sawal free trial. Setup free.</p>",
+            "/contact":"<h1>Contact Us</h1><p>Madhuri Chatbot<br>Owner: Gautam Bairagi<br>Email: jhakaas1500@gmail.com<br>India</p><p>Support ke liye email karein, 24-48 ghante me jawab milega.</p>"}
+            html="<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><body style='font-family:sans-serif;max-width:640px;margin:0 auto;padding:20px'>"+pages[self.path]+foot+"</body>"
             body=html.encode(); self.send_response(200); self.send_header("Content-Type","text/html"); self.send_header("Content-Length",str(len(body))); self.end_headers(); self.wfile.write(body); return
         if self.path == "/gautam-panel-9x7":
             html = """<!doctype html><meta name=viewport content='width=device-width,initial-scale=1'>
