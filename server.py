@@ -14,7 +14,8 @@ def sb(method,path,data=None):
       data=json.dumps(data).encode() if data is not None else None,
       headers={"apikey":SB_KEY,"Authorization":"Bearer "+SB_KEY,"Content-Type":"application/json","Prefer":"resolution=merge-duplicates"})
     try: return json.loads(urllib.request.urlopen(req,timeout=15).read() or b"[]")
-    except Exception: return None
+    except Exception as e:
+        print("SB ERR",method,path,e); return None
 def save_site(sid):
     site=SITES.get(sid)
     if site: sb("POST","sites",[{"id":sid,"data":site}])
@@ -267,6 +268,9 @@ function show(){document.getElementById('loginPage').style.display='none';
             let d=await r.json();document.getElementById('msg').textContent=d.ok?'हो गया! माधुरी सीख गई।':'गलती हो गई, फिर कोशिश करें।';if(d.ok){document.getElementById('t').value='';loadHist();}}
             </script>"""
             body=html.encode(); self.send_response(200); self.send_header("Content-Type","text/html"); self.send_header("Content-Length",str(len(body))); self.end_headers(); self.wfile.write(body); return
+        if self.path == "/db-check":
+            rows=sb("GET","sites?select=id")
+            return self._json({"sb_url_set":bool(SB_URL),"sb_key_set":bool(SB_KEY),"key_prefix":SB_KEY[:12],"rows":rows,"sites_in_memory":list(SITES.keys())})
         if self.path == "/admin/sites":
             out=[{"site_id":k,"name":v.get("name"),"whatsapp":v.get("whatsapp"),"active":v.get("active",True),"used":v.get("used",0),"limit":v.get("limit",3000),"password":v.get("password","—"),"joined":v.get("joined",""),"expiry":v.get("expiry","")} for k,v in SITES.items()]
             return self._json({"sites":out})
