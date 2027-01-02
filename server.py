@@ -281,16 +281,15 @@ function show(){document.getElementById('loginPage').style.display='none';
             pw = str(data.get("password",""))
             if len(pw) != 6 or not pw.isdigit():
                 return self._json({"ok":False,"msg":"6 ank ka password dalen."})
-            if pw in str(data.get("whatsapp","")):
-                return self._json({"ok":False,"msg":"Password number se milta hai, dusra rakhein."})
             for k,v in SITES.items():
-                if str(v.get("whatsapp",""))[-10:] == str(data.get("whatsapp",""))[-10:] and data.get("whatsapp"):
+                if "".join(c for c in str(v.get("whatsapp","")) if c.isdigit())[-10:] == "".join(c for c in str(data.get("whatsapp","")) if c.isdigit())[-10:] and data.get("whatsapp"):
                     if not v.get("password"):
                         v["password"] = pw
                     elif v["password"] != pw:
                         v["fails"]=v.get("fails",0)+1
                         if v["fails"]>=5: return self._json({"ok":False,"msg":"Bahut baar galat password. Thodi der baad try karein."})
                         return self._json({"ok":False,"msg":"Password galat hai."})
+                    v["fails"]=0
                     return self._json({"ok":True,"site_id":k,"name":v.get("name"),"active":v.get("active",True),"used":v.get("used",0),"limit":v.get("limit",3000),"words":v.get("words",0),"expiry":v.get("expiry","")})
             return self._json({"ok":False,"msg":"Ye number nahi mila."})
         if self.path == "/reset-password":
@@ -316,9 +315,12 @@ function show(){document.getElementById('loginPage').style.display='none';
             return self._json({"ok":True,"active":site["active"]})
         if self.path == "/signup":
             name=str(data.get("name","")).strip(); store=str(data.get("store","")).strip()
-            wa=str(data.get("whatsapp","")).strip(); url=str(data.get("url","")).strip(); pw=str(data.get("password",""))
+            wa="".join(c for c in str(data.get("whatsapp","")) if c.isdigit())[-10:]; url=str(data.get("url","")).strip(); pw=str(data.get("password",""))
             if not name or not store or not wa or not url or len(pw)!=6 or not pw.isdigit():
                 return self._json({"ok":False,"msg":"सभी जानकारी भरें, password 6 अंक का रखें।"})
+            for _k,_v in SITES.items():
+                if "".join(c for c in str(_v.get("whatsapp","")) if c.isdigit())[-10:]==wa:
+                    return self._json({"ok":False,"msg":"Ye number pehle se registered hai. Upar Login karein dabakar isi number aur password se login karein."})
             sid = re.sub(r"[^a-z0-9]+","-",store.lower()).strip("-") or "store"
             SITES[sid] = {"name": store, "owner": name, "whatsapp": wa, "password": pw,
                           "joined": datetime.date.today().isoformat(),
