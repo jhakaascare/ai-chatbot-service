@@ -7,7 +7,7 @@ KEY = os.environ.get("GEMINI_API_KEY", "")
 MODEL = "gemini-3.5-flash-lite"
 SITES = {}  # site_id -> {name, whatsapp, knowledge}
 
-SB_URL=os.environ.get("SUPABASE_URL",""); SB_KEY=os.environ.get("SUPABASE_KEY","")
+SB_URL=os.environ.get("SUPABASE_URL","https://hlhigrxvtwrlcwwandfh.supabase.co"); SB_KEY=os.environ.get("SUPABASE_KEY","")
 def sb(method,path,data=None):
     if not SB_URL or not SB_KEY: return None
     req=urllib.request.Request(SB_URL+"/rest/v1/"+path,method=method,
@@ -334,6 +334,19 @@ function show(){document.getElementById('loginPage').style.display='none';
             save_site(sid)
             return self._json({"ok":True,"site_id":sid,"name":store,"active":True,"used":0,"limit":200,"words":0,
                               "expiry":SITES[sid]["expiry"]})
+        if self.path == "/razorpay-webhook":
+            try:
+                ent=data.get("payload",{}).get("payment_link",{}).get("entity",{})
+                sid=ent.get("reference_id",""); amt=int(ent.get("amount",0))//100
+                site=SITES.get(sid)
+                if site and data.get("event")=="payment_link.paid":
+                    import datetime as _d
+                    days=365 if amt>1000 else 30
+                    exp=_d.date.fromisoformat(site.get("expiry",_d.date.today().isoformat()))
+                    site["expiry"]=(max(exp,_d.date.today())+_d.timedelta(days=days)).isoformat()
+                    site["limit"]=3000; site["used"]=0; site["trial"]=False; site["active"]=True; save_site(sid)
+            except Exception as e: print("webhook",e)
+            return self._json({"ok":True})
         if self.path == "/pay-link":
             site = SITES.get(data.get("site_id"))
             amt = int(data.get("amount", 999))
@@ -342,7 +355,7 @@ function show(){document.getElementById('loginPage').style.display='none';
                 return self._json({"ok":False,"msg":"gateway not set"})
             import base64
             body = json.dumps({"amount": amt*100, "currency":"INR",
-                "description": "Madhuri Chatbot " + ("Yearly" if amt>1000 else "Monthly Basic"),
+                "reference_id": str(data.get("site_id","")), "description": "Madhuri Chatbot " + ("Yearly" if amt>1000 else "Monthly Basic"),
                 "customer": {"name": site.get("name","") if site else "", "contact": site.get("whatsapp","") if site else ""},
                 "notify": {"sms": False, "email": False}}).encode()
             req = urllib.request.Request("https://api.razorpay.com/v1/payment_links", data=body,
