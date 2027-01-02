@@ -12,7 +12,7 @@ def sb(method,path,data=None):
     if not SB_URL or not SB_KEY: return None
     req=urllib.request.Request(SB_URL+"/rest/v1/"+path,method=method,
       data=json.dumps(data).encode() if data is not None else None,
-      headers={"apikey":SB_KEY,"Authorization":"Bearer "+SB_KEY,"Content-Type":"application/json","Prefer":"resolution=merge-duplicates"})
+      headers={"apikey":SB_KEY,"Content-Type":"application/json","Prefer":"resolution=merge-duplicates"})
     try: return json.loads(urllib.request.urlopen(req,timeout=15).read() or b"[]")
     except Exception as e:
         print("SB ERR",method,path,e); return None
