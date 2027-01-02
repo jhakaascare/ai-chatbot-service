@@ -273,7 +273,7 @@ function show(){document.getElementById('loginPage').style.display='none';
             body=html.encode(); self.send_response(200); self.send_header("Content-Type","text/html"); self.send_header("Content-Length",str(len(body))); self.end_headers(); self.wfile.write(body); return
         if self.path == "/db-check":
             rows=sb("GET","sites?select=id")
-            return self._json({"sb_url_set":bool(SB_URL),"sb_key_set":bool(SB_KEY),"key_prefix":SB_KEY[:12],"rows":rows,"sites_in_memory":list(SITES.keys())})
+            return self._json({"sb_url_set":bool(SB_URL),"sb_key_set":bool(SB_KEY),"rows":rows,"sites_in_memory":list(SITES.keys())})
         if self.path == "/admin/sites":
             out=[{"site_id":k,"name":v.get("name"),"whatsapp":v.get("whatsapp"),"active":v.get("active",True),"used":v.get("used",0),"limit":v.get("limit",3000),"password":v.get("password","—"),"joined":v.get("joined",""),"expiry":v.get("expiry","")} for k,v in SITES.items()]
             return self._json({"sites":out})
@@ -305,6 +305,8 @@ function show(){document.getElementById('loginPage').style.display='none';
                     return self._json({"ok":True,"site_id":k,"name":v.get("name"),"active":v.get("active",True),"used":v.get("used",0),"limit":v.get("limit",3000),"words":v.get("words",0),"expiry":v.get("expiry","")})
             return self._json({"ok":False,"msg":"Ye number nahi mila."})
         if self.path == "/reset-password":
+            return self._json({"ok":False,"msg":"Password bhool gaye to support par email karein: jhakaas1500@gmail.com"})
+        if self.path == "/reset-password-old":
             num=str(data.get("whatsapp",""))[-10:]; pw=str(data.get("password",""))
             if len(pw)!=6 or not pw.isdigit(): return self._json({"error":"6 ank ka naya password dalen."})
             for sid,site in SITES.items():
