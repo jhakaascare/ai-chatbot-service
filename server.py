@@ -24,7 +24,7 @@ def save_site(sid):
     if site: sb("POST","sites",[{"id":sid,"data":site}])
 def load_sites():
     rows=sb("GET","sites?select=id,data")
-    if rows:
+    if isinstance(rows,list):
         for r in rows: SITES[r["id"]]=r["data"]
 
 
